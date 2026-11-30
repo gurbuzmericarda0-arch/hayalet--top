@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1511">
+<title>Hayalet Top</title>
+<meta name="description" content="Bilardo atış açısı ve hayalet top hesaplayıcı">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hayalet Top">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Düzen: tam ekran uygulama. Üstte adım şeridi, ortada masa (alana sığar, yatay ekranda döner), altta sonuç paneli. */
+:root{
+  --bg:#1b1511;
+  --panel:#261d17;
+  --line:#3f3026;
+  --brass:#d3a856;
+  --text:#f0e6d3;
+  --muted:#a8977f;
+  --good:#8fd6a8;
+  --bad:#ef7d60;
+  --warn:#ecc56c;
+  --f-display:"Chakra Petch", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);overscroll-behavior:none}
+body{font-family:var(--f-body);font-size:15px;line-height:1.4;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.shell{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px;flex:1 1 auto;max-width:300px;min-width:0}
+.seg button{border:0;background:transparent;color:var(--muted);min-height:40px;padding:4px 10px;font-weight:600;border-radius:9px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-selected="true"]{background:var(--brass);color:#1b1511}
+.mode{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "stage" "out";min-height:0;min-width:0}
+.mode>.top{grid-area:top}.mode>.stage{grid-area:stage}.mode>.out{grid-area:out}
+.tools button.install{border-color:var(--brass);color:var(--brass)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:10px;align-items:center;
+  background:#33271f;border:1px solid var(--brass);border-radius:12px;padding:8px 8px 8px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 24px)}
+.toast button{min-height:36px;padding:4px 12px;background:var(--brass);color:#1b1511;border-color:var(--brass);font-weight:600}
+.top{padding:10px 14px 6px;display:grid;gap:8px}
+.steps.four{grid-template-columns:repeat(4,1fr)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;gap:14px;padding:20px;text-align:center}
+.empty p{margin:0;max-width:34ch;color:var(--muted);font-size:14px;justify-self:center}
+.empty .big{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.empty .big button{min-width:140px;min-height:52px;font-size:15px}
+.empty .big .pri{background:var(--brass);color:#1b1511;border-color:var(--brass);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctrls button,.ctrls select{min-height:34px;padding:5px 10px;font-size:13px;border-radius:8px}
+.ctrls select{font:inherit;font-size:13px;color:var(--text);background:#33271f;border:1px solid var(--line)}
+.ctrls button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+.titlebar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-family:var(--f-display);font-size:20px;font-weight:700;letter-spacing:.02em}
+.tools{display:flex;gap:8px}
+button{font:inherit;font-size:14px;color:var(--text);background:#33271f;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.step{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--muted);min-width:0}
+.step b{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:50%;background:#3a2d24;font-family:var(--f-display);font-size:12px;color:var(--text)}
+.step.active{border-color:var(--brass);color:var(--text)}
+.step.active b{background:var(--brass);color:#1b1511}
+.step.done b{background:var(--good);color:#13231a}
+.step span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{margin:0;font-size:13px;color:var(--muted);min-height:1.4em}
+.stage{position:relative;min-height:0;min-width:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.out{background:var(--panel);border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{display:grid;gap:1px;min-width:0}
+.metric small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.metric output{font-family:var(--f-display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.metric .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric.main output{color:var(--brass);font-size:26px}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.note.good{color:var(--good)} .note.warn{color:var(--warn)} .note.bad{color:var(--bad)}
+@media (min-width:700px) and (min-height:641px){.top,.out{padding-left:20px;padding-right:20px}}
+
+/* ---- Kompakt: bölünmüş ekran, kısa ya da dar pencere ---- */
+@media (max-height:640px), (max-width:380px){
+  .top{padding:6px 10px 4px;gap:5px}
+  .titlebar{gap:6px}
+  .tools{gap:6px}
+  .tools button{min-height:40px;padding:4px 11px;font-size:13px}
+  .seg button{font-size:13px}
+  .steps{gap:4px}
+  .step{padding:3px 6px;font-size:12px;gap:5px;min-height:30px}
+  .step b{width:18px;height:18px;font-size:11px}
+  .hint{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+  .out{padding:6px 10px 8px;gap:5px}
+  .grid{gap:6px}
+  .metric small{font-size:10px;letter-spacing:.08em}
+  .metric output{font-size:17px}
+  .metric.main output{font-size:21px}
+  .metric .sub{font-size:11px}
+  .note{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ctrls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -10px;padding:0 10px 2px}
+  .ctrls::-webkit-scrollbar{display:none}
+  .ctrls>*{flex:none}
+  .ctrls button,.ctrls select{min-height:40px}
+  .empty{gap:10px;padding:12px}
+  .empty p{font-size:13px}
+  .empty .big button{min-height:46px;min-width:120px}
+}
+/* Çok dar: sadece etkin adımın adı yazılır, diğerleri numara */
+@media (max-width:380px){
+  .steps,.steps.four{display:flex}
+  .step{flex:none}
+  .step.active{flex:1 1 auto}
+  .step:not(.active) span{display:none}
+}
+/* Çok kısa: ipucu ve alt açıklamalar gizlenir */
+@media (max-height:470px){
+  .hint{display:none}
+  .metric .sub{display:none}
+  .empty p:last-child{display:none}
+}
+/* Kısa ama geniş (yatay bölünmüş ekran): sonuç paneli sağa geçer, masa daha büyük kalır */
+@media (max-height:560px) and (min-width:560px){
+  .mode{grid-template-columns:minmax(0,1fr) clamp(190px,32vw,250px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "stage out"}
+  .top{grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;column-gap:10px}
+  .hint{grid-column:1/-1}
+  .out{border-top:0;border-left:1px solid var(--line);overflow-y:auto;align-content:start;padding-top:8px}
+  .grid{grid-template-columns:1fr 1fr}
+  .metric.main{grid-column:1/-1}
+  .note{-webkit-line-clamp:5}
+  .ctrls{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+}
+</style>
+</head>
+<body>
+<h1 class="sr-only">Hayalet Top</h1>
+<div class="shell">
+<div class="mode" id="modeTable">
+  <header class="top">
+    <div class="titlebar">
+      <div class="seg" role="tablist" aria-label="Mod">
+        <button type="button" role="tab" data-tab="table" aria-selected="true">Masa</button>
+        <button type="button" role="tab" data-tab="photo" aria-selected="false">Fotoğraf</button>
+      </div>
+      <div class="tools">
+        <button id="install" class="install" type="button" hidden>Yükle</button>
+        <button id="back" type="button">Geri</button>
+        <button id="reset" type="button">Sıfırla</button>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step" id="s1"><b>1</b><span>Beyaz top</span></div>
+      <div class="step" id="s2"><b>2</b><span>Hedef top</span></div>
+      <div class="step" id="s3"><b>3</b><span>Cep</span></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="cv" aria-label="Bilardo masası"></canvas>
+  </main>
+
+  <section class="out" aria-live="polite">
+    <div class="grid">
+      <div class="metric main"><small>Vuruş açısı</small><output id="ang">—</output><span class="sub">0° sağ · 90° yukarı</span></div>
+      <div class="metric"><small>Kesme açısı</small><output id="cut">—</output><span class="sub" id="full">top kalınlığı —</span></div>
+      <div class="metric"><small>Hayalet top</small><output id="gpos">—</output><span class="sub" id="gsub">soldan · alttan (cm)</span></div>
+    </div>
+    <p class="note" id="note">Masada beyaz topun yerine dokun.</p>
+  </section>
+</div>
+
+<div class="mode" id="modePhoto" hidden>
+  <header class="top">
+    <div class="titlebar">
+      <div class="seg" role="tablist" aria-label="Mod">
+        <button type="button" role="tab" data-tab="table" aria-selected="true">Masa</button>
+        <button type="button" role="tab" data-tab="photo" aria-selected="false">Fotoğraf</button>
+      </div>
+      <div class="tools">
+        <button id="pback" type="button">Geri</button>
+        <button id="preset" type="button">Sıfırla</button>
+      </div>
+    </div>
+    <div class="steps four">
+      <div class="step" id="p1"><b>1</b><span>Köşeler</span></div>
+      <div class="step" id="p2"><b>2</b><span>Beyaz</span></div>
+      <div class="step" id="p3"><b>3</b><span>Hedef</span></div>
+      <div class="step" id="p4"><b>4</b><span>Cep</span></div>
+    </div>
+    <p class="hint" id="phint"></p>
+  </header>
+
+  <main class="stage" id="pstage">
+    <canvas id="pcv" aria-label="Masa fotoğrafı"></canvas>
+    <div class="empty" id="pempty">
+      <p>Gerçek masanın fotoğrafını çek ya da galeriden seç. Masanın dört köşesi de görünsün. Ne kadar tepeden çekersen sonuç o kadar doğru olur.</p>
+      <div class="big">
+        <button class="pri" id="pcam" type="button">Fotoğraf çek</button>
+        <button id="pgal" type="button">Galeriden seç</button>
+      </div>
+      <p>Fotoğraf telefondan dışarı gönderilmez, sadece bu sayfada işlenir.</p>
+    </div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galIn" accept="image/*" hidden>
+  </main>
+
+  <section class="out" aria-live="polite">
+    <div class="grid">
+      <div class="metric main"><small>Vuruş açısı</small><output id="pang">—</output><span class="sub">0° = sarı ok yönü</span></div>
+      <div class="metric"><small>Kesme açısı</small><output id="pcut">—</output><span class="sub" id="pfull">top kalınlığı —</span></div>
+      <div class="metric"><small>Mesafe</small><output id="pdist">—</output><span class="sub" id="pdsub">beyaz → hayalet</span></div>
+    </div>
+    <p class="note" id="pnote">Önce bir fotoğraf yükle.</p>
+    <div class="ctrls">
+      <button id="pnew" type="button">Yeni foto</button>
+      <select id="psize" aria-label="Masa boyu">
+        <option value="9">9 ft (254×127)</option>
+        <option value="8">8 ft (224×112)</option>
+        <option value="7">7 ft (198×99)</option>
+      </select>
+      <button id="pswap" type="button">Uzun kenar ↔</button>
+      <button id="pmap" type="button" aria-pressed="true">Kuşbakışı</button>
+      <button id="pfit" type="button">Sığdır</button>
+    </div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastBtn" type="button" hidden></button></div>
+
+<script>
+(() => {
+  // Dünya koordinatları: masa dikey, 500 x 1000 birim = 127 x 254 cm (9 ft masa oyun alanı)
+  const W = 500, H = 1000, RAIL = 40;
+  const CM = 254 / H;                 // 1 birim kaç cm
+  const R = 5.715 / 2 / CM;           // 57,15 mm top → yarıçap ≈ 11,25 birim
+  const POCKETS = [
+    {x:-5, y:-5, r:26, side:false}, {x:W+5, y:-5, r:26, side:false},
+    {x:-10, y:H/2, r:22, side:true}, {x:W+10, y:H/2, r:22, side:true},
+    {x:-5, y:H+5, r:26, side:false}, {x:W+5, y:H+5, r:26, side:false}
+  ];
+
+  const st = {cue:null, target:null, pocket:null};
+  const history = [];
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
+  const $ = id => document.getElementById(id);
+  let M = new DOMMatrix(), Minv = new DOMMatrix(), S = 1, dpr = 1, cw = 0, ch = 0, rotated = false;
+
+  // ---------- yerleşim ----------
+  function layout() {
+    cw = stage.clientWidth; ch = stage.clientHeight;
+    const TW = W + 2*RAIL, TH = H + 2*RAIL, pad = 8;
+    const aw = Math.max(10, cw - 2*pad), ah = Math.max(10, ch - 2*pad);
+    const sP = Math.min(aw/TW, ah/TH), sL = Math.min(aw/TH, ah/TW);
+    rotated = sL > sP * 1.05;
+    if (!rotated) {
+      S = sP;
+      const ox = (cw - TW*S)/2, oy = (ch - TH*S)/2;
+      M = new DOMMatrix().translate(ox, oy).scale(S).translate(RAIL, RAIL);
+    } else {
+      S = sL;
+      const ox = (cw - TH*S)/2, oy = (ch - TW*S)/2;
+      M = new DOMMatrix().translate(ox + TH*S, oy).rotate(90).scale(S).translate(RAIL, RAIL);
+    }
+    Minv = M.inverse();
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+    if (typeof update === 'function' && ready) update(); else render();
+  }
+  let ready = false;
+
+  const toScreen = p => M.transformPoint(new DOMPoint(p.x, p.y));
+  const toWorld = (cx, cy) => Minv.transformPoint(new DOMPoint(cx, cy));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const clampBall = p => ({x:Math.min(W - R, Math.max(R, p.x)), y:Math.min(H - R, Math.max(R, p.y))});
+  const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+
+  // ---------- hesap ----------
+  function solve() {
+    if (!st.cue || !st.target || st.pocket === null) return null;
+    const c = st.cue, t = st.target, p = POCKETS[st.pocket];
+    // Cebe nişan noktası: cep ağzının ortası
+    const aimPt = p.side ? {x:p.x < 0 ? 0 : W, y:p.y} : {x:Math.min(W, Math.max(0, p.x)), y:Math.min(H, Math.max(0, p.y))};
+    let ux = aimPt.x - t.x, uy = aimPt.y - t.y; const tp = Math.hypot(ux, uy); ux /= tp; uy /= tp;
+    const ghost = {x:t.x - 2*R*ux, y:t.y - 2*R*uy};
+    let dx = ghost.x - c.x, dy = ghost.y - c.y; const cg = Math.hypot(dx, dy);
+    if (cg < 0.5) return {ghost, aimPt, bad:'Beyaz top hayalet topun tam üstünde. Beyazı biraz uzaklaştır.'};
+    dx /= cg; dy /= cg;
+    const cut = Math.acos(Math.max(-1, Math.min(1, dx*ux + dy*uy))) * 180/Math.PI;
+    // Ekran açısı: 0° sağ, saat yönünün tersine artar
+    const cs = toScreen(c), gs = toScreen(ghost);
+    let ang = Math.atan2(-(gs.y - cs.y), gs.x - cs.x) * 180/Math.PI;
+    ang = (ang + 360) % 360;
+    // Teğet çizgi (90° kuralı): efektsiz beyazın çarpmadan sonra kayacağı yön
+    let tx = dx - (dx*ux + dy*uy)*ux, ty = dy - (dx*ux + dy*uy)*uy; const tl = Math.hypot(tx, ty);
+    const tangent = tl > 0.02 ? {x:tx/tl, y:ty/tl} : null;
+    // Yan cebe giriş açısı (ray çizgisine göre dik sapma)
+    let sideDev = null;
+    if (p.side) sideDev = Math.acos(Math.min(1, Math.abs(ux))) * 180/Math.PI;
+    // Beyaz yolu hedef topa hayalet noktadan önce çarpıyor mu? (kesme ≥ 90 ise kesin)
+    const contact = {x:t.x - R*ux, y:t.y - R*uy};
+    return {ghost, aimPt, ang, cut, tangent, sideDev, contact, cg, tp, dir:{x:dx, y:dy}, u:{x:ux, y:uy}};
+  }
+
+  // ---------- çizim ----------
+  function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); }
+  function rr(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawBall(b, fill, num) {
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; circle(b.x + 1.5, b.y + 2.5, R); ctx.fill();
+    ctx.fillStyle = fill; circle(b.x, b.y, R); ctx.fill();
+    if (num) { ctx.fillStyle = '#fbf8f0'; circle(b.x, b.y, R*0.5); ctx.fill(); }
+    const g = ctx.createRadialGradient(b.x - R*0.4, b.y - R*0.45, 0, b.x - R*0.4, b.y - R*0.45, R*1.1);
+    g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(0.35, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,0,.2)');
+    ctx.fillStyle = g; circle(b.x, b.y, R); ctx.fill();
+  }
+
+  let pulse = 0, raf = null;
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(new DOMMatrix().scale(dpr).multiply(M));
+
+    // masa
+    const wood = ctx.createLinearGradient(-RAIL, 0, W + RAIL, 0);
+    wood.addColorStop(0, '#62391e'); wood.addColorStop(0.5, '#4a2a15'); wood.addColorStop(1, '#5c3519');
+    ctx.fillStyle = wood; rr(-RAIL, -RAIL, W + 2*RAIL, H + 2*RAIL, 26); ctx.fill();
+    ctx.fillStyle = '#123f35'; rr(-12, -12, W + 24, H + 24, 6); ctx.fill();
+    const felt = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, H*0.6);
+    felt.addColorStop(0, '#25715d'); felt.addColorStop(1, '#174c40');
+    ctx.fillStyle = felt; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#dbb66c';
+    for (let i = 1; i < 4; i++) { circle(W*i/4, -26, 3); ctx.fill(); circle(W*i/4, H + 26, 3); ctx.fill(); }
+    for (let j = 1; j < 8; j++) { if (j === 4) continue; circle(-26, H*j/8, 3); ctx.fill(); circle(W + 26, H*j/8, 3); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, H*0.75); ctx.lineTo(W, H*0.75); ctx.stroke();
+
+    const choosingPocket = st.cue && st.target && st.pocket === null;
+    POCKETS.forEach((p, k) => {
+      ctx.fillStyle = '#0a0705'; circle(p.x, p.y, p.r); ctx.fill();
+      if (choosingPocket) {
+        const a = 0.45 + 0.35*Math.sin(pulse + k);
+        ctx.strokeStyle = `rgba(211,168,86,${a})`; ctx.lineWidth = 3; circle(p.x, p.y, p.r + 5); ctx.stroke();
+      }
+      if (k === st.pocket) { ctx.strokeStyle = '#d3a856'; ctx.lineWidth = 4; circle(p.x, p.y, p.r - 3); ctx.stroke(); }
+    });
+
+    const sol = solve();
+    if (sol && sol.ang !== undefined) {
+      const {ghost, aimPt, tangent} = sol;
+      const ok = sol.cut < 90;
+      // hedef → cep
+      ctx.setLineDash([]); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(st.target.x, st.target.y); ctx.lineTo(aimPt.x, aimPt.y); ctx.stroke();
+      ctx.strokeStyle = ok ? '#f0c23a' : '#ef7d60'; ctx.lineWidth = 2.6; ctx.stroke();
+      // beyaz → hayalet
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(st.cue.x, st.cue.y); ctx.lineTo(ghost.x, ghost.y); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([9, 7]); ctx.stroke(); ctx.setLineDash([]);
+      // teğet
+      if (tangent && ok) {
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 6]);
+        ctx.beginPath(); ctx.moveTo(ghost.x, ghost.y); ctx.lineTo(ghost.x + tangent.x*170, ghost.y + tangent.y*170); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // hayalet top
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; circle(ghost.x, ghost.y, R); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]); circle(ghost.x, ghost.y, R); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; circle(ghost.x, ghost.y, 2); ctx.fill();
+    }
+
+    if (st.target) drawBall(st.target, '#f0c23a', true);
+    if (st.cue) drawBall(st.cue, '#f6f2e7', false);
+    if (sol && sol.contact && sol.cut < 90) { ctx.fillStyle = '#ef4b3a'; circle(sol.contact.x, sol.contact.y, 2.4); ctx.fill(); }
+
+    // ekran uzayında etiketler (masa dönse de yazı düz kalır)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (sol && sol.ang !== undefined) {
+      const cs = toScreen(st.cue), th = sol.ang*Math.PI/180;
+      ctx.strokeStyle = 'rgba(211,168,86,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cs.x, cs.y); ctx.lineTo(cs.x + 52, cs.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cs.x, cs.y, 32, 0, -th, true); ctx.stroke();
+      label(cs.x + 58*Math.cos(th/2), cs.y - 58*Math.sin(th/2), fmt(sol.ang) + '°', '#d3a856', '#1b1511');
+      const gs = toScreen(sol.ghost);
+      label(gs.x, gs.y - 24, 'hayalet', 'rgba(20,15,12,.85)', '#f0e6d3');
+    }
+    for (const [b, t] of [[st.cue, 'beyaz'], [st.target, 'hedef']]) {
+      if (!b || sol) continue;
+      const s = toScreen(b); label(s.x, s.y + 24, t, 'rgba(20,15,12,.85)', '#f0e6d3');
+    }
+  }
+
+  function label(x, y, text, bg, fg) {
+    ctx.font = '600 13px "Chakra Petch", ui-monospace, monospace';
+    const w = ctx.measureText(text).width + 12, h = 20;
+    x = Math.min(cw - w/2 - 4, Math.max(w/2 + 4, x)); y = Math.min(ch - h/2 - 4, Math.max(h/2 + 4, y));
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w/2, y - h/2, w, h, 6) : ctx.rect(x - w/2, y - h/2, w, h); ctx.fill();
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 0.5);
+  }
+
+  function animatePockets() {
+    if (st.cue && st.target && st.pocket === null) {
+      pulse += 0.12; render(); raf = requestAnimationFrame(animatePockets);
+    } else { raf = null; }
+  }
+
+  // ---------- arayüz metinleri ----------
+  function pocketName(k) {
+    const s = toScreen(POCKETS[k]), tl = toScreen({x:0, y:0}), br = toScreen({x:W, y:H});
+    const x0 = Math.min(tl.x, br.x), x1 = Math.max(tl.x, br.x), y0 = Math.min(tl.y, br.y), y1 = Math.max(tl.y, br.y);
+    const fx = (s.x - x0)/(x1 - x0), fy = (s.y - y0)/(y1 - y0);
+    const h = fx < 0.3 ? 'sol' : fx > 0.7 ? 'sağ' : 'orta', v = fy < 0.3 ? 'üst' : fy > 0.7 ? 'alt' : 'orta';
+    if (h !== 'orta' && v !== 'orta') return `${h} ${v} köşe`;
+    return h === 'orta' ? `${v} orta` : `${h} orta`;
+  }
+
+  function ghostCm(g) {
+    const s = toScreen(g), tl = toScreen({x:0, y:0}), br = toScreen({x:W, y:H});
+    const x0 = Math.min(tl.x, br.x), x1 = Math.max(tl.x, br.x), y0 = Math.min(tl.y, br.y), y1 = Math.max(tl.y, br.y);
+    const wCm = rotated ? 254 : 127, hCm = rotated ? 127 : 254;
+    return {left:(s.x - x0)/(x1 - x0)*wCm, bottom:(y1 - s.y)/(y1 - y0)*hCm};
+  }
+
+  function update() {
+    const step = !st.cue ? 1 : !st.target ? 2 : st.pocket === null ? 3 : 4;
+    ['s1', 's2', 's3'].forEach((id, i) => {
+      const el = $(id); el.classList.toggle('active', step === i + 1); el.classList.toggle('done', step > i + 1);
+    });
+    const hints = {
+      1:'Beyaz topun durduğu yere dokun.',
+      2:'Sokmak istediğin topa dokun.',
+      3:'Hedef cebe dokun (masada en yakın cep seçilir).',
+      4:'Topları sürükleyerek ince ayar yap. Başka cebe dokunarak cebi değiştir.'
+    };
+    $('hint').textContent = hints[step];
+    $('back').disabled = history.length === 0;
+
+    const sol = solve(), note = $('note');
+    note.className = 'note';
+    if (!sol) {
+      $('ang').textContent = '—'; $('cut').textContent = '—'; $('gpos').textContent = '—';
+      $('full').textContent = 'top kalınlığı —'; $('gsub').textContent = 'soldan · alttan (cm)';
+      note.textContent = step === 1 ? 'Masada beyaz topun yerine dokun.' : step === 2 ? 'Şimdi hedef topu işaretle.' : 'Son olarak topu sokmak istediğin cebi seç.';
+    } else if (sol.bad) {
+      note.className = 'note bad'; note.textContent = sol.bad;
+    } else {
+      $('ang').textContent = fmt(sol.ang) + '°';
+      $('cut').textContent = fmt(sol.cut) + '°';
+      const full = Math.max(0, 1 - Math.sin(sol.cut*Math.PI/180));
+      $('full').textContent = sol.cut < 90 ? `top kalınlığı %${Math.round(full*100)}` : 'mümkün değil';
+      const g = ghostCm(sol.ghost);
+      $('gpos').textContent = `${Math.round(g.left)} · ${Math.round(g.bottom)}`;
+      $('gsub').textContent = `soldan · alttan cm`;
+      const where = pocketName(st.pocket);
+      if (sol.cut >= 90) { note.className = 'note bad'; note.textContent = `Bu top ${where} cebe bu açıdan gidemez: beyaz, hedef topun arkasında kalıyor. Başka bir cep seç.`; }
+      else if (sol.cut > 75) { note.className = 'note warn'; note.textContent = `Çok ince kesme (${fmt(sol.cut)}°). Hayalet topu tam tutturmak zor, ${where} cep için riskli.`; }
+      else if (sol.sideDev !== null && sol.sideDev > 55) { note.className = 'note warn'; note.textContent = `Hedef top ${where} cebe çok yatık geliyor (${Math.round(sol.sideDev)}°). Yan cepler dar açıda topu kabul etmez.`; }
+      else {
+        note.className = 'note good';
+        const kind = sol.cut < 8 ? 'Neredeyse düz atış' : sol.cut < 22 ? 'Kalın kesme' : sol.cut < 38 ? 'Yarım top civarı' : 'İnce kesme';
+        note.textContent = `${kind}: beyazı ${fmt(sol.ang)}° yönünde hayalet topun merkezine gönder. Beyaz ${Math.round(sol.cg*CM)} cm, hedef ${where} cebe ${Math.round(sol.tp*CM)} cm yol alır. Kesikli soluk çizgi, efektsiz beyazın çarpışmadan sonra kayacağı yön.`;
+      }
+    }
+    render();
+    if (step === 3 && !raf) animatePockets();
+  }
+
+  // ---------- dokunma ----------
+  let drag = null;
+  const tol = () => R + 22/S;          // parmak toleransı: ~22 ekran pikseli
+
+  function snapshot() { history.push(JSON.stringify(st)); if (history.length > 50) history.shift(); }
+
+  function nonOverlapping(p, other) {
+    if (!other) return p;
+    const d = dist(p, other);
+    if (d >= 2*R + 0.5) return p;
+    const a = d > 0.01 ? Math.atan2(p.y - other.y, p.x - other.x) : 0;
+    return clampBall({x:other.x + Math.cos(a)*(2*R + 0.6), y:other.y + Math.sin(a)*(2*R + 0.6)});
+  }
+
+  function nearestPocket(p) {
+    let best = 0, bd = Infinity;
+    POCKETS.forEach((q, k) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = k; } });
+    return {k:best, d:bd};
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    if (drag) return;
+    const r = cv.getBoundingClientRect(), p = toWorld(e.clientX - r.left, e.clientY - r.top);
+    // önce mevcut topları sürükleme
+    const cands = [['cue', st.cue], ['target', st.target]].filter(([, b]) => b && dist(b, p) < tol())
+      .sort((a, b) => dist(a[1], p) - dist(b[1], p));
+    if (cands.length) {
+      snapshot();
+      drag = {id:e.pointerId, key:cands[0][0], last:p};
+      cv.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    if (!st.cue) { snapshot(); st.cue = nonOverlapping(clampBall(p), st.target); }
+    else if (!st.target) { snapshot(); st.target = nonOverlapping(clampBall(p), st.cue); }
+    else {
+      const np = nearestPocket(p);
+      if (st.pocket === null || np.d < 140) { if (np.k !== st.pocket) { snapshot(); st.pocket = np.k; } }
+    }
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+    update(); e.preventDefault();
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const r = cv.getBoundingClientRect(), p = toWorld(e.clientX - r.left, e.clientY - r.top);
+    const b = st[drag.key], other = drag.key === 'cue' ? st.target : st.cue;
+    // göreli taşıma: parmak topu kapatmasın diye top parmakla aynı miktarda kayar
+    const next = clampBall({x:b.x + (p.x - drag.last.x), y:b.y + (p.y - drag.last.y)});
+    drag.last = p;
+    if (!other || dist(next, other) >= 2*R + 0.5) { st[drag.key] = next; update(); }
+    e.preventDefault();
+  });
+
+  const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  // iOS Safari: sayfanın kaymasını ve çift dokunma yakınlaştırmasını engelle
+  cv.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+  cv.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+  document.addEventListener('gesturestart', e => e.preventDefault());
+
+  $('reset').addEventListener('click', () => { snapshot(); st.cue = null; st.target = null; st.pocket = null; update(); });
+  $('back').addEventListener('click', () => {
+    if (!history.length) return;
+    Object.assign(st, JSON.parse(history.pop())); update();
+  });
+
+  new ResizeObserver(layout).observe(stage);
+  window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  layout(); ready = true; update();
+})();
+
+// =====================================================================
+// FOTOĞRAF MODU: 4 köşe → homografi → masa düzleminde (cm) hesap
+// =====================================================================
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('pcv'), ctx = cv.getContext('2d'), stage = $('pstage');
+  const SIZES = {'9':[254,127], '8':[224,112], '7':[198,99]};
+  const BR = 5.715/2;                                  // top yarıçapı (cm)
+  const P = {img:null, iw:0, ih:0, corners:[], swap:false, cue:null, target:null, pocket:null};
+  const view = {s:1, tx:0, ty:0, min:0.05};
+  let cw = 0, ch = 0, dpr = 1, geo = null, sizeKey = '9', showMap = true, pulse = 0, raf = null;
+  const hist = [];
+  const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  // ---------- matematik ----------
+  function solveLinear(A, b) {
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-10) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = M[r][c]/M[c][c];
+        for (let k = c; k <= n; k++) M[r][k] -= f*M[c][k];
+      }
+    }
+    return M.map((r, i) => r[n]/r[i]);
+  }
+  // src → dst eşleyen 3x3 homografi
+  function homography(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const x = src[i].x, y = src[i].y, u = dst[i].x, v = dst[i].y;
+      A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); b.push(v);
+    }
+    const h = solveLinear(A, b);
+    return h ? [...h, 1] : null;
+  }
+  function apply(h, p) {
+    const w = h[6]*p.x + h[7]*p.y + h[8];
+    return {x:(h[0]*p.x + h[1]*p.y + h[2])/w, y:(h[3]*p.x + h[4]*p.y + h[5])/w};
+  }
+  function orderQuad(pts) {
+    const cx = pts.reduce((s, p) => s + p.x, 0)/4, cy = pts.reduce((s, p) => s + p.y, 0)/4;
+    return pts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+  }
+  function convex(q) {
+    let sign = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = q[i], b = q[(i + 1)%4], c = q[(i + 2)%4];
+      const cr = (b.x - a.x)*(c.y - b.y) - (b.y - a.y)*(c.x - b.x);
+      if (Math.abs(cr) < 1e-6) return false;
+      if (!sign) sign = Math.sign(cr); else if (Math.sign(cr) !== sign) return false;
+    }
+    return true;
+  }
+
+  function buildGeo() {
+    geo = null;
+    if (P.corners.length < 4) return;
+    const q = orderQuad(P.corners);
+    if (!convex(q)) return;
+    const [L, Wd] = SIZES[sizeKey];
+    let longFirst = dist(q[0], q[1]) + dist(q[2], q[3]) >= dist(q[1], q[2]) + dist(q[3], q[0]);
+    if (P.swap) longFirst = !longFirst;
+    const T = longFirst
+      ? [{x:0, y:0}, {x:L, y:0}, {x:L, y:Wd}, {x:0, y:Wd}]
+      : [{x:0, y:0}, {x:0, y:Wd}, {x:L, y:Wd}, {x:L, y:0}];
+    const H = homography(T, q), Hi = homography(q, T);
+    if (!H || !Hi) return;
+    const pockets = [{x:0, y:0}, {x:L/2, y:0}, {x:L, y:0}, {x:L, y:Wd}, {x:L/2, y:Wd}, {x:0, y:Wd}]
+      .map((p, i) => ({...p, side:i === 1 || i === 4}));
+    geo = {H, Hi, L, Wd, q, pockets};
+  }
+
+  function solve() {
+    if (!geo || !P.cue || !P.target || P.pocket === null) return null;
+    const {H, Hi, L, Wd, pockets} = geo;
+    const c = apply(Hi, P.cue), t = apply(Hi, P.target), a = pockets[P.pocket];
+    const out = {c, t, a, warns:[]};
+    const inside = p => p.x > -2 && p.x < L + 2 && p.y > -2 && p.y < Wd + 2;
+    if (!inside(c) || !inside(t)) out.warns.push('Toplardan biri masanın dışında görünüyor. Köşe işaretlerini kontrol et.');
+    if (dist(c, t) < 2*BR - 0.3) out.warns.push('Beyaz ve hedef top üst üste görünüyor. İşaretleri topların ortasına çek.');
+    let ux = a.x - t.x, uy = a.y - t.y; const tp = Math.hypot(ux, uy);
+    if (tp < 0.5) { out.bad = 'Hedef top cebin ağzında görünüyor.'; return out; }
+    ux /= tp; uy /= tp;
+    const g = {x:t.x - 2*BR*ux, y:t.y - 2*BR*uy};
+    let dx = g.x - c.x, dy = g.y - c.y; const cg = Math.hypot(dx, dy);
+    if (cg < 0.3) { out.bad = 'Beyaz top hayalet topun tam üstünde.'; return out; }
+    dx /= cg; dy /= cg;
+    const cut = Math.acos(Math.max(-1, Math.min(1, dx*ux + dy*uy)))*180/Math.PI;
+    // Açı: masanın uzun kenarına (X eksenine) göre, fotoğrafta saat yönünün tersine pozitif
+    const o = apply(H, c), ex = apply(H, {x:c.x + 10, y:c.y}), ey = apply(H, {x:c.x, y:c.y + 10});
+    const cross = (ex.x - o.x)*(ey.y - o.y) - (ex.y - o.y)*(ey.x - o.x);
+    let ang = Math.atan2(dy, dx)*180/Math.PI; if (cross > 0) ang = -ang;
+    ang = (ang + 360)%360;
+    let tx = dx - (dx*ux + dy*uy)*ux, ty = dy - (dx*ux + dy*uy)*uy; const tl = Math.hypot(tx, ty);
+    Object.assign(out, {g, ux, uy, tp, cg, cut, ang,
+      tangent: tl > 0.02 ? {x:tx/tl, y:ty/tl} : null,
+      sideDev: a.side ? Math.acos(Math.min(1, Math.abs(uy)))*180/Math.PI : null,
+      contact: {x:t.x - BR*ux, y:t.y - BR*uy}});
+    return out;
+  }
+
+  // ---------- görünüm ----------
+  const I2S = p => ({x:p.x*view.s + view.tx, y:p.y*view.s + view.ty});
+  const S2I = p => ({x:(p.x - view.tx)/view.s, y:(p.y - view.ty)/view.s});
+  const T2S = p => I2S(apply(geo.H, p));
+
+  function fit() {
+    if (!P.img || !cw || !ch) return;
+    const s = Math.min(cw/P.iw, ch/P.ih);
+    view.s = s; view.min = s*0.8;
+    view.tx = (cw - P.iw*s)/2; view.ty = (ch - P.ih*s)/2;
+  }
+
+  function layout() {
+    const nw = stage.clientWidth, nh = stage.clientHeight;
+    if (!nw || !nh) return;
+    const first = !cw;
+    if (cw && P.img) { // görünümü merkezden koru
+      const c = S2I({x:cw/2, y:ch/2}); view.tx = nw/2 - c.x*view.s; view.ty = nh/2 - c.y*view.s;
+    }
+    cw = nw; ch = nh;
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+    if (first) fit();
+    if (P.img) view.min = Math.min(cw/P.iw, ch/P.ih)*0.8;
+    update();
+  }
+
+  // ---------- çizim ----------
+  function path(pts, close) {
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); if (close) ctx.closePath();
+  }
+  function tableCircle(c, r, n = 40) {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = i/n*Math.PI*2; pts.push(T2S({x:c.x + Math.cos(a)*r, y:c.y + Math.sin(a)*r})); }
+    return pts;
+  }
+  function line(a, b, color, w, dash) {
+    ctx.setLineDash([]); ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = w + 2.5; path([a, b]); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); path([a, b]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function pill(x, y, text, bg, fg) {
+    ctx.font = '600 13px "Chakra Petch", ui-monospace, monospace';
+    const w = ctx.measureText(text).width + 12, h = 20;
+    x = Math.min(cw - w/2 - 4, Math.max(w/2 + 4, x)); y = Math.min(ch - h/2 - 4, Math.max(h/2 + 4, y));
+    ctx.fillStyle = bg; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w/2, y - h/2, w, h, 6); else ctx.rect(x - w/2, y - h/2, w, h);
+    ctx.fill(); ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 0.5);
+  }
+  function crosshair(p, color, r = 9) {
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3.5;
+    path([{x:p.x - r, y:p.y}, {x:p.x + r, y:p.y}]); ctx.stroke(); path([{x:p.x, y:p.y - r}, {x:p.x, y:p.y + r}]); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+    path([{x:p.x - r, y:p.y}, {x:p.x + r, y:p.y}]); ctx.stroke(); path([{x:p.x, y:p.y - r}, {x:p.x, y:p.y + r}]); ctx.stroke();
+  }
+  function ring(pts, color, w, dash) {
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = w + 2; path(pts, true); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); path(pts, true); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function screenCircle(p, r) { const pts = []; for (let i = 0; i < 32; i++) { const a = i/32*Math.PI*2; pts.push({x:p.x + Math.cos(a)*r, y:p.y + Math.sin(a)*r}); } return pts; }
+
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#120e0b'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!P.img) return;
+    ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.tx, dpr*view.ty);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(P.img, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sol = solve();
+    if (geo) {
+      ctx.strokeStyle = 'rgba(211,168,86,.85)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+      path(geo.q.map(I2S), true); ctx.stroke(); ctx.setLineDash([]);
+      const choosing = P.cue && P.target && P.pocket === null;
+      geo.pockets.forEach((p, k) => {
+        const s = T2S(p);
+        if (choosing) { ctx.strokeStyle = `rgba(211,168,86,${0.5 + 0.4*Math.sin(pulse + k)})`; ctx.lineWidth = 3; path(screenCircle(s, 16), true); ctx.stroke(); }
+        if (k === P.pocket) { ring(screenCircle(s, 14), '#d3a856', 3.5); }
+        ctx.fillStyle = '#d3a856'; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    P.corners.forEach((c, i) => {
+      const s = I2S(c); crosshair(s, '#d3a856', geo ? 7 : 11);
+      if (!geo) pill(s.x, s.y - 22, String(i + 1), '#d3a856', '#1b1511');
+    });
+
+    if (sol && sol.g) {
+      const ok = sol.cut < 90;
+      line(I2S(P.target), T2S(sol.a), ok ? '#f0c23a' : '#ef7d60', 2.4);
+      line(I2S(P.cue), T2S(sol.g), '#ffffff', 2, [9, 7]);
+      if (sol.tangent && ok) line(T2S(sol.g), T2S({x:sol.g.x + sol.tangent.x*45, y:sol.g.y + sol.tangent.y*45}), 'rgba(255,255,255,.5)', 1.4, [3, 6]);
+      const gp = tableCircle(sol.g, BR);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; path(gp, true); ctx.fill();
+      ring(gp, '#ffffff', 1.8, [4, 3]);
+      if (ok) { const cp = T2S(sol.contact); ctx.fillStyle = '#ef4b3a'; ctx.beginPath(); ctx.arc(cp.x, cp.y, 3, 0, Math.PI*2); ctx.fill(); }
+      // 0° referans oku: uzun kenara paralel
+      const c0 = I2S(P.cue), r0 = T2S({x:sol.c.x + 18, y:sol.c.y});
+      const L0 = Math.hypot(r0.x - c0.x, r0.y - c0.y) || 1, k = 46/L0;
+      const tip = {x:c0.x + (r0.x - c0.x)*k, y:c0.y + (r0.y - c0.y)*k};
+      line(c0, tip, '#f0c23a', 2);
+      const ah = Math.atan2(tip.y - c0.y, tip.x - c0.x);
+      ctx.fillStyle = '#f0c23a'; ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+      ctx.lineTo(tip.x - 9*Math.cos(ah - 0.4), tip.y - 9*Math.sin(ah - 0.4)); ctx.lineTo(tip.x - 9*Math.cos(ah + 0.4), tip.y - 9*Math.sin(ah + 0.4)); ctx.fill();
+      const gs = T2S(sol.g);
+      pill(gs.x, gs.y - 24, 'hayalet', 'rgba(20,15,12,.85)', '#f0e6d3');
+      pill(c0.x - (tip.x - c0.x)*0.7, c0.y - (tip.y - c0.y)*0.7 - 4, fmt(sol.ang) + '°', '#d3a856', '#1b1511');
+    }
+
+    for (const [b, col, name] of [[P.cue, '#ffffff', 'beyaz'], [P.target, '#f0c23a', 'hedef']]) {
+      if (!b) continue;
+      if (geo) ring(tableCircle(apply(geo.Hi, b), BR), col, 2); else ring(screenCircle(I2S(b), 14), col, 2);
+      crosshair(I2S(b), col, 5);
+      if (!sol) { const s = I2S(b); pill(s.x, s.y + 26, name, 'rgba(20,15,12,.85)', '#f0e6d3'); }
+    }
+
+    if (geo && showMap) drawMap(sol);
+    if (gest && gest.type === 'drag' && gest.moved) drawLoupe();
+  }
+
+  function drawMap(sol) {
+    const {L, Wd, pockets} = geo, rail = 7;
+    const w = Math.min(cw*0.42, 230), h = (w - 2*rail)*Wd/L + 2*rail, x0 = cw - w - 8, y0 = ch - h - 8;
+    const k = (w - 2*rail)/L, M = p => ({x:x0 + rail + p.x*k, y:y0 + rail + p.y*k});
+    ctx.fillStyle = 'rgba(74,42,21,.95)'; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, 8); else ctx.rect(x0, y0, w, h); ctx.fill();
+    ctx.fillStyle = '#1d5e4e'; ctx.fillRect(x0 + rail, y0 + rail, L*k, Wd*k);
+    ctx.fillStyle = '#0a0705'; for (const p of pockets) { const s = M(p); ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI*2); ctx.fill(); }
+    if (P.pocket !== null) { const s = M(pockets[P.pocket]); ctx.strokeStyle = '#d3a856'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 6.5, 0, Math.PI*2); ctx.stroke(); }
+    const br = Math.max(2.5, BR*k);
+    if (sol && sol.g) {
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0c23a'; path([M(sol.t), M(sol.a)]); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 3]); path([M(sol.c), M(sol.g)]); ctx.stroke();
+      const g = M(sol.g); ctx.beginPath(); ctx.arc(g.x, g.y, br, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const dot = (p, col) => { if (!p) return; const s = M(apply(geo.Hi, p)); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(s.x, s.y, br, 0, Math.PI*2); ctx.fill(); };
+    dot(P.target, '#f0c23a'); dot(P.cue, '#f6f2e7');
+    ctx.font = '600 10px "Chakra Petch", monospace'; ctx.fillStyle = '#f0e6d3'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('KUŞBAKIŞI', x0 + 8, y0 + h + 2 > ch ? y0 - 12 : y0 - 13);
+  }
+
+  function drawLoupe() {
+    const m = markerPos(gest); if (!m) return;
+    const ms = I2S(m), R = 62, z = view.s*3;
+    const lc = (ms.x < cw/2 && ms.y < ch/2) ? {x:cw - R - 10, y:R + 10} : {x:R + 10, y:R + 10};
+    ctx.save();
+    ctx.beginPath(); ctx.arc(lc.x, lc.y, R, 0, Math.PI*2); ctx.clip();
+    ctx.fillStyle = '#000'; ctx.fillRect(lc.x - R, lc.y - R, 2*R, 2*R);
+    ctx.setTransform(dpr*z, 0, 0, dpr*z, dpr*(lc.x - m.x*z), dpr*(lc.y - m.y*z));
+    ctx.drawImage(P.img, 0, 0);
+    ctx.restore();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    crosshair(lc, gest.key === 'target' ? '#f0c23a' : gest.key === 'cue' ? '#fff' : '#d3a856', 14);
+    ctx.strokeStyle = '#d3a856'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(lc.x, lc.y, R, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // ---------- durum & metin ----------
+  function stepNo() {
+    if (!P.img) return 0;
+    if (P.corners.length < 4) return 1;
+    if (!P.cue) return 2;
+    if (!P.target) return 3;
+    if (P.pocket === null) return 4;
+    return 5;
+  }
+  function pocketName(k) {
+    const s = apply(geo.H, geo.pockets[k]), xs = geo.q.map(p => p.x), ys = geo.q.map(p => p.y);
+    const fx = (s.x - Math.min(...xs))/(Math.max(...xs) - Math.min(...xs)), fy = (s.y - Math.min(...ys))/(Math.max(...ys) - Math.min(...ys));
+    const h = fx < 0.3 ? 'sol' : fx > 0.7 ? 'sağ' : 'orta', v = fy < 0.3 ? 'üst' : fy > 0.7 ? 'alt' : 'orta';
+    if (h !== 'orta' && v !== 'orta') return `${h} ${v} köşe`;
+    return h === 'orta' ? `${v} orta` : `${h} orta`;
+  }
+
+  function update() {
+    const step = stepNo();
+    ['p1', 'p2', 'p3', 'p4'].forEach((id, i) => {
+      $(id).classList.toggle('active', step === i + 1); $(id).classList.toggle('done', step > i + 1);
+    });
+    $('pempty').hidden = !!P.img;
+    const n = P.corners.length;
+    $('phint').textContent = [
+      'Masanın fotoğrafını yükle.',
+      `Yeşil çuhanın 4 köşesine dokun (${n}/4): köşe cep ağzındaki iki bandın uzantılarının kesiştiği nokta. İki parmakla yakınlaştır.`,
+      'Beyaz topun ortasına dokun.',
+      'Hedef topun ortasına dokun.',
+      'Hedef cebe dokun.',
+      'İşaretleri sürükleyerek düzelt (büyüteç açılır). Başka cebe dokunarak cebi değiştir.'
+    ][step];
+    $('pback').disabled = !hist.length;
+    $('pswap').disabled = !geo;
+
+    const note = $('pnote'); note.className = 'note';
+    const setDash = () => { $('pang').textContent = '—'; $('pcut').textContent = '—'; $('pdist').textContent = '—'; $('pfull').textContent = 'top kalınlığı —'; $('pdsub').textContent = 'beyaz → hayalet'; };
+    if (P.corners.length === 4 && !geo) {
+      setDash(); note.className = 'note bad';
+      note.textContent = 'Köşeler bir dörtgen oluşturmuyor. Köşe işaretlerini sürükleyerek düzelt ya da Geri ile tekrar işaretle.';
+    } else {
+      const sol = solve();
+      if (!sol) {
+        setDash();
+        note.textContent = step === 0 ? 'Önce bir fotoğraf yükle.' : step === 1 ? 'Köşe sırası önemli değil. Cep ağızlarında bantların uzantısını düşün.' : 'Masa düzlemi hazır. İşaretlemeye devam et.';
+      } else if (sol.bad) {
+        setDash(); note.className = 'note bad'; note.textContent = sol.bad;
+      } else {
+        $('pang').textContent = fmt(sol.ang) + '°';
+        $('pcut').textContent = fmt(sol.cut) + '°';
+        $('pfull').textContent = sol.cut < 90 ? `top kalınlığı %${Math.round(Math.max(0, 1 - Math.sin(sol.cut*Math.PI/180))*100)}` : 'mümkün değil';
+        $('pdist').textContent = Math.round(sol.cg) + ' cm';
+        $('pdsub').textContent = `hedef → cep ${Math.round(sol.tp)} cm`;
+        const where = pocketName(P.pocket);
+        if (sol.cut >= 90) { note.className = 'note bad'; note.textContent = `Bu top ${where} cebe bu açıdan gidemez. Başka bir cep seç.`; }
+        else if (sol.warns.length) { note.className = 'note warn'; note.textContent = sol.warns[0]; }
+        else if (sol.cut > 75) { note.className = 'note warn'; note.textContent = `Çok ince kesme (${fmt(sol.cut)}°), ${where} cep için riskli.`; }
+        else if (sol.sideDev !== null && sol.sideDev > 55) { note.className = 'note warn'; note.textContent = `Hedef top ${where} cebe çok yatık geliyor (${Math.round(sol.sideDev)}°).`; }
+        else {
+          note.className = 'note good';
+          const kind = sol.cut < 8 ? 'Neredeyse düz' : sol.cut < 22 ? 'Kalın kesme' : sol.cut < 38 ? 'Yarım top civarı' : 'İnce kesme';
+          note.textContent = `${kind}: beyazı sarı oktan ${fmt(sol.ang)}° dönük yönde, hayalet topun merkezine gönder. Hedef: ${where} cep.`;
+        }
+      }
+    }
+    render();
+    if (step === 4 && geo && !raf) tick();
+  }
+  function tick() {
+    if (stepNo() === 4 && geo) { pulse += 0.12; render(); raf = requestAnimationFrame(tick); } else raf = null;
+  }
+
+  // ---------- dokunma: tek parmak = işaretle/sürükle/kaydır, iki parmak = yakınlaştır ----------
+  const ptrs = new Map();
+  let gest = null;
+  const local = e => { const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
+  const snapshot = () => { hist.push(JSON.stringify({corners:P.corners, swap:P.swap, cue:P.cue, target:P.target, pocket:P.pocket})); if (hist.length > 60) hist.shift(); };
+
+  function markerPos(g) { return g.key === 'corner' ? P.corners[g.idx] : P[g.key]; }
+  function hitMarker(sp) {
+    const c = [];
+    if (P.cue) c.push({key:'cue', p:P.cue});
+    if (P.target) c.push({key:'target', p:P.target});
+    P.corners.forEach((p, idx) => c.push({key:'corner', idx, p}));
+    let best = null, bd = 28;
+    for (const m of c) { const d = dist(I2S(m.p), sp); if (d < bd) { bd = d; best = m; } }
+    return best;
+  }
+  const clampImg = p => ({x:Math.min(P.iw, Math.max(0, p.x)), y:Math.min(P.ih, Math.max(0, p.y))});
+
+  function handleTap(sp) {
+    const ip = S2I(sp);
+    if (ip.x < 0 || ip.y < 0 || ip.x > P.iw || ip.y > P.ih) return;
+    const step = stepNo();
+    if (step === 1) { snapshot(); P.corners.push(ip); if (P.corners.length === 4) buildGeo(); }
+    else if (!geo) return;
+    else if (step === 2) { snapshot(); P.cue = ip; }
+    else if (step === 3) { snapshot(); P.target = ip; }
+    else {
+      let best = 0, bd = Infinity;
+      geo.pockets.forEach((p, k) => { const d = dist(T2S(p), sp); if (d < bd) { bd = d; best = k; } });
+      if ((step === 4 || bd < 70) && best !== P.pocket) { snapshot(); P.pocket = best; }
+    }
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+    update();
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    if (!P.img) return;
+    cv.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, local(e));
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      gest = {type:'pinch', d0:Math.max(1, dist(a, b)), m0:{x:(a.x + b.x)/2, y:(a.y + b.y)/2}, v0:{...view}};
+      render();
+    } else if (ptrs.size === 1) {
+      const sp = local(e), hit = hitMarker(sp);
+      if (hit) { snapshot(); gest = {type:'drag', key:hit.key, idx:hit.idx, last:sp, start:sp, moved:false, id:e.pointerId}; }
+      else gest = {type:'tap', start:sp, id:e.pointerId};
+    }
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const sp = local(e); ptrs.set(e.pointerId, sp);
+    if (!gest) return;
+    if (gest.type === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], m = {x:(a.x + b.x)/2, y:(a.y + b.y)/2};
+      const s = Math.min(view.min*15, Math.max(view.min, gest.v0.s*dist(a, b)/gest.d0));
+      const ip = {x:(gest.m0.x - gest.v0.tx)/gest.v0.s, y:(gest.m0.y - gest.v0.ty)/gest.v0.s};
+      view.s = s; view.tx = m.x - ip.x*s; view.ty = m.y - ip.y*s; render();
+    } else if (e.pointerId === gest.id) {
+      if (gest.type === 'tap' && dist(sp, gest.start) > 10) gest = {type:'pan', last:gest.start, id:e.pointerId};
+      if (gest.type === 'pan') { view.tx += sp.x - gest.last.x; view.ty += sp.y - gest.last.y; gest.last = sp; render(); }
+      else if (gest.type === 'drag') {
+        if (!gest.moved && dist(sp, gest.start) < 6) return;
+        gest.moved = true;
+        const p = markerPos(gest);
+        const np = clampImg({x:p.x + (sp.x - gest.last.x)/view.s, y:p.y + (sp.y - gest.last.y)/view.s});
+        gest.last = sp;
+        if (gest.key === 'corner') { P.corners[gest.idx] = np; if (P.corners.length === 4) buildGeo(); }
+        else P[gest.key] = np;
+        update();
+      }
+    }
+    e.preventDefault();
+  });
+  function endPtr(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (gest && gest.type === 'tap' && e.pointerId === gest.id && e.type === 'pointerup') { const s = gest.start; gest = null; handleTap(s); }
+    else if (gest && gest.type === 'pinch') gest = ptrs.size ? {type:'none'} : null;
+    else if (gest && gest.type === 'drag' && !gest.moved && e.pointerId === gest.id) {
+      // kıpırdamadan bırakılan işaret = normal dokunuş (ör. köşenin üstündeki cebi seçmek)
+      hist.pop(); const st = gest.start; gest = null;
+      if (e.type === 'pointerup' && stepNo() >= 4) handleTap(st); else render();
+    }
+    else if (!ptrs.size) { const wasDrag = gest && gest.type === 'drag'; gest = null; if (wasDrag) update(); }
+  }
+  cv.addEventListener('pointerup', endPtr);
+  cv.addEventListener('pointercancel', endPtr);
+  cv.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+  cv.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+  cv.addEventListener('wheel', e => { // masaüstünde fare tekeriyle yakınlaştırma
+    if (!P.img) return; e.preventDefault();
+    const sp = local(e), ip = S2I(sp), s = Math.min(view.min*15, Math.max(view.min, view.s*Math.exp(-e.deltaY*0.0015)));
+    view.s = s; view.tx = sp.x - ip.x*s; view.ty = sp.y - ip.y*s; render();
+  }, {passive:false});
+
+  // ---------- dosya ----------
+  function loadFile(f) {
+    if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2400/Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      P.img = c; P.iw = c.width; P.ih = c.height;
+      P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; geo = null; hist.length = 0;
+      fit(); update();
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); const n = $('pnote'); n.className = 'note bad'; n.textContent = 'Bu dosya açılamadı. JPG veya PNG bir fotoğraf seç.'; };
+    im.src = url;
+  }
+  $('camIn').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  $('galIn').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  $('pcam').addEventListener('click', () => $('camIn').click());
+  $('pgal').addEventListener('click', () => $('galIn').click());
+  $('pnew').addEventListener('click', () => $('galIn').click());
+
+  // ---------- kontroller ----------
+  $('pback').addEventListener('click', () => {
+    if (!hist.length) return;
+    Object.assign(P, JSON.parse(hist.pop())); buildGeo(); update();
+  });
+  $('preset').addEventListener('click', () => {
+    if (!P.img) return; snapshot();
+    P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; geo = null; update();
+  });
+  $('psize').addEventListener('change', e => { sizeKey = e.target.value; buildGeo(); update(); });
+  $('pswap').addEventListener('click', () => { snapshot(); P.swap = !P.swap; buildGeo(); update(); });
+  $('pmap').addEventListener('click', e => { showMap = !showMap; e.currentTarget.setAttribute('aria-pressed', String(showMap)); render(); });
+  $('pfit').addEventListener('click', () => { fit(); render(); });
+
+  new ResizeObserver(layout).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  update();
+})();
+
+// ---------- sekmeler ----------
+(() => {
+  const modes = {table:document.getElementById('modeTable'), photo:document.getElementById('modePhoto')};
+  const btns = [...document.querySelectorAll('[data-tab]')];
+  function show(k) {
+    for (const key of Object.keys(modes)) modes[key].hidden = key !== k;
+    for (const b of btns) b.setAttribute('aria-selected', String(b.dataset.tab === k));
+    try { localStorage.setItem('hayalet-mode', k); } catch (_) {}
+  }
+  for (const b of btns) b.addEventListener('click', () => show(b.dataset.tab));
+  let saved = null; try { saved = localStorage.getItem('hayalet-mode'); } catch (_) {}
+  if (saved === 'photo') show('photo');
+})();
+
+// ---------- PWA: service worker, güncelleme ve yükleme ----------
+(() => {
+  const toast = document.getElementById('toast'), tText = document.getElementById('toastText'), tBtn = document.getElementById('toastBtn');
+  let hideT = null;
+  function say(text, btnLabel, onClick, ms) {
+    tText.textContent = text; toast.hidden = false;
+    tBtn.hidden = !btnLabel; tBtn.textContent = btnLabel || ''; tBtn.onclick = onClick || null;
+    clearTimeout(hideT); if (ms) hideT = setTimeout(() => { toast.hidden = true; }, ms);
+  }
+
+  // Ana ekrana ekleme düğmesi (Android Chrome/Edge). iOS'ta Paylaş → Ana Ekrana Ekle kullanılır.
+  const inst = document.getElementById('install');
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; inst.hidden = false; });
+  inst.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; inst.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { inst.hidden = true; say('Ana ekrana eklendi.', null, null, 2500); });
+
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      const firstInstall = !navigator.serviceWorker.controller;
+      const offerUpdate = w => say('Yeni sürüm hazır.', 'Yenile', () => w.postMessage('skipWaiting'));
+      if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing; if (!w) return;
+        w.addEventListener('statechange', () => {
+          if (w.state !== 'installed') return;
+          if (navigator.serviceWorker.controller) offerUpdate(w);
+          else if (firstInstall) say('Çevrimdışı kullanıma hazır.', null, null, 3000);
+        });
+      });
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading && !firstInstall) { reloading = true; location.reload(); } });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    } catch (_) { /* SW kaydı olmazsa uygulama yine çevrimiçi çalışır */ }
+  });
+})();
+</script>
+</body>
+</html>
