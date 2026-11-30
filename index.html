@@ -60,6 +60,21 @@ body{font-family:var(--f-body);font-size:15px;line-height:1.4;touch-action:manip
 .ctrls button,.ctrls select{min-height:34px;padding:5px 10px;font-size:13px;border-radius:8px}
 .ctrls select{font:inherit;font-size:13px;color:var(--text);background:#33271f;border:1px solid var(--line)}
 .ctrls button[aria-pressed="true"]{border-color:var(--brass);color:var(--brass)}
+#obsBtn,#pobs{min-width:8.6em}
+.best{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.best::-webkit-scrollbar{display:none}
+.best button{flex:none;min-height:36px;padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
+.best button b{font-family:var(--f-display);color:var(--good);margin-left:4px}
+.best button[aria-pressed="true"]{border-color:var(--good);background:#2c3a2f}
+.advice{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);min-width:0}
+.advice span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.advice span.on{color:#5ce1e6}
+.advice button{min-height:34px;padding:4px 12px;font-size:13px;flex:none}
+#bestBtn,#pbestBtn{border-color:var(--good);color:var(--good)}
+#modePhoto:not(.live) [data-live-only]{display:none}
+#modePhoto.live .steps,#modePhoto.live .hint,#modePhoto.live .advice,#modePhoto.live .ctrls>:not([data-live]){display:none}
+#modePhoto.live .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
+#modePhoto.live #plive2{border-color:var(--brass);color:#1b1511;background:var(--brass);font-weight:600}
 .titlebar{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{margin:0;font-family:var(--f-display);font-size:20px;font-weight:700;letter-spacing:.02em}
 .tools{display:flex;gap:8px}
@@ -84,6 +99,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .metric output{font-family:var(--f-display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .metric .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .metric.main output{color:var(--brass);font-size:26px}
+/* Efekt (spin) pedi: isteka ucunun beyaz topa vuruş noktası */
+.grid{grid-template-columns:auto repeat(3,minmax(0,1fr))}
+.spin{display:grid;gap:2px;align-content:start;min-width:0}
+.spin small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.spin small.on{color:#5ce1e6}
+.spinrow{display:flex;gap:4px;align-items:stretch}
+.spinpad{position:relative;width:54px;height:54px;border-radius:50%;flex:none;cursor:pointer;touch-action:none;
+  background:radial-gradient(circle at 35% 30%,#fffdf7 0%,#ece5d3 55%,#c9bfa8 100%);box-shadow:inset 0 -3px 8px rgba(0,0,0,.3)}
+.spinpad::before,.spinpad::after{content:"";position:absolute;background:rgba(40,30,20,.22)}
+.spinpad::before{left:50%;top:12%;bottom:12%;width:1px}
+.spinpad::after{top:50%;left:12%;right:12%;height:1px}
+.spinpad .dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#5ce1e6;box-shadow:0 0 0 2px #1b1511;left:50%;top:50%;pointer-events:none}
+.spinpad:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.spinreset{min-height:54px;width:38px;padding:0;font-size:19px;line-height:1}
 .note{margin:0;font-size:13px;color:var(--muted)}
 .note.good{color:var(--good)} .note.warn{color:var(--warn)} .note.bad{color:var(--bad)}
 @media (min-width:700px) and (min-height:641px){.top,.out{padding-left:20px;padding-right:20px}}
@@ -113,6 +142,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   .empty{gap:10px;padding:12px}
   .empty p{font-size:13px}
   .empty .big button{min-height:46px;min-width:120px}
+  .spin small{font-size:10px}
+  .spinpad{width:44px;height:44px}
+  .spinreset{min-height:44px;width:38px;font-size:17px}
+}
+/* Telefon genişliği: efekt pedi + 3 değer yan yana sığsın, değerler satır kırmasın */
+.metric output,.metric small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:440px){
+  .grid{gap:6px}
+  .metric small{font-size:10px;letter-spacing:.06em}
+  .metric output{font-size:18px}
+  .metric.main output{font-size:22px}
 }
 /* Çok dar: sadece etkin adımın adı yazılır, diğerleri numara */
 @media (max-width:380px){
@@ -120,12 +160,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   .step{flex:none}
   .step.active{flex:1 1 auto}
   .step:not(.active) span{display:none}
+  .grid{grid-template-columns:auto repeat(2,minmax(0,1fr))}
+  .spin{grid-row:span 2}
 }
 /* Çok kısa: ipucu ve alt açıklamalar gizlenir */
 @media (max-height:470px){
   .hint{display:none}
   .metric .sub{display:none}
   .empty p:last-child{display:none}
+  .spin small{display:none}
+  .spinpad{width:40px;height:40px}
+  .spinreset{min-height:40px;width:34px;font-size:16px}
+  .metric output{font-size:16px}
+  .metric.main output{font-size:19px}
 }
 /* Kısa ama geniş (yatay bölünmüş ekran): sonuç paneli sağa geçer, masa daha büyük kalır */
 @media (max-height:560px) and (min-width:560px){
@@ -135,6 +182,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   .out{border-top:0;border-left:1px solid var(--line);overflow-y:auto;align-content:start;padding-top:8px}
   .grid{grid-template-columns:1fr 1fr}
   .metric.main{grid-column:1/-1}
+  .spin{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;column-gap:8px}
+  .spin small{grid-column:2;grid-row:1}
+  .spinrow{grid-column:1;grid-row:1}
   .note{-webkit-line-clamp:5}
   .ctrls{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 }
@@ -170,11 +220,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 
   <section class="out" aria-live="polite">
     <div class="grid">
+      <div class="spin"><small data-spintext>Efekt</small><div class="spinrow"><div class="spinpad" data-spinpad role="slider" tabindex="0" aria-label="Efekt: isteka ucunun beyaz topa vuruş noktası. Yukarı üst, aşağı alt, yanlar yan efekt." aria-valuetext="Ortadan"><span class="dot"></span></div><button type="button" class="spinreset" data-spinreset aria-label="Efekti sıfırla" title="Efekti sıfırla">⟲</button></div></div>
       <div class="metric main"><small>Vuruş açısı</small><output id="ang">—</output><span class="sub">0° sağ · 90° yukarı</span></div>
       <div class="metric"><small>Kesme açısı</small><output id="cut">—</output><span class="sub" id="full">top kalınlığı —</span></div>
       <div class="metric"><small>Hayalet top</small><output id="gpos">—</output><span class="sub" id="gsub">soldan · alttan (cm)</span></div>
     </div>
     <p class="note" id="note">Masada beyaz topun yerine dokun.</p>
+    <div class="best" id="best" hidden></div>
+    <div class="advice" id="adv" hidden><span></span><button type="button">Uygula</button></div>
+    <div class="ctrls">
+      <button id="bestBtn" type="button">En iyi atış</button>
+      <select data-power aria-label="Vuruş gücü"><option value="yavas">Güç: yavaş</option><option value="orta" selected>Güç: orta</option><option value="sert">Güç: sert</option></select>
+      <button id="obsBtn" type="button" aria-pressed="false">Engel ekle · 0</button>
+      <button id="obsClr" type="button">Engelleri sil</button>
+    </div>
   </section>
 </div>
 
@@ -206,6 +265,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <div class="big">
         <button class="pri" id="pcam" type="button">Fotoğraf çek</button>
         <button id="pgal" type="button">Galeriden seç</button>
+        <button id="plive" type="button">Canlı kamera</button>
       </div>
       <p>Fotoğraf telefondan dışarı gönderilmez, sadece bu sayfada işlenir.</p>
     </div>
@@ -215,12 +275,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 
   <section class="out" aria-live="polite">
     <div class="grid">
+      <div class="spin"><small data-spintext>Efekt</small><div class="spinrow"><div class="spinpad" data-spinpad role="slider" tabindex="0" aria-label="Efekt: isteka ucunun beyaz topa vuruş noktası. Yukarı üst, aşağı alt, yanlar yan efekt." aria-valuetext="Ortadan"><span class="dot"></span></div><button type="button" class="spinreset" data-spinreset aria-label="Efekti sıfırla" title="Efekti sıfırla">⟲</button></div></div>
       <div class="metric main"><small>Vuruş açısı</small><output id="pang">—</output><span class="sub">0° = sarı ok yönü</span></div>
       <div class="metric"><small>Kesme açısı</small><output id="pcut">—</output><span class="sub" id="pfull">top kalınlığı —</span></div>
       <div class="metric"><small>Mesafe</small><output id="pdist">—</output><span class="sub" id="pdsub">beyaz → hayalet</span></div>
     </div>
     <p class="note" id="pnote">Önce bir fotoğraf yükle.</p>
+    <div class="best" id="pbest" hidden></div>
+    <div class="advice" id="padv" hidden><span></span><button type="button">Uygula</button></div>
     <div class="ctrls">
+      <button id="pbestBtn" type="button">En iyi atış</button>
+      <select data-power data-live aria-label="Vuruş gücü"><option value="yavas">Güç: yavaş</option><option value="orta" selected>Güç: orta</option><option value="sert">Güç: sert</option></select>
+      <button id="plive2" type="button" data-live>Canlı</button>
+      <button id="pautofz" type="button" data-live data-live-only aria-pressed="true">Oto-dondur: açık</button>
+      <button id="ptorch" type="button" data-live data-live-only aria-pressed="false" hidden>Fener</button>
+      <button id="pauto" type="button">Otomatik bul</button>
+      <button id="pobs" type="button" aria-pressed="false">Engel ekle · 0</button>
       <button id="pnew" type="button">Yeni foto</button>
       <select id="psize" aria-label="Masa boyu">
         <option value="9">9 ft (254×127)</option>
@@ -237,6 +307,678 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastBtn" type="button" hidden></button></div>
 
 <script>
+// =====================================================================
+// ORTAK: efekt (spin) durumu, pedler, cep önerisi ve beyaz topun çarpışma sonrası yolu
+// =====================================================================
+(() => {
+  const HT = window.HT = {spin:{top:0, side:0}, subs:[]};
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const norm = v => { const l = Math.hypot(v.x, v.y) || 1; return {x:v.x/l, y:v.y/l}; };
+  HT.onChange = fn => HT.subs.push(fn);
+
+  HT.spinText = () => {
+    const parts = [], s = HT.spin;
+    if (Math.abs(s.top) >= 0.05) parts.push((s.top > 0 ? 'Üst ' : 'Alt ') + Math.round(Math.abs(s.top)*100) + '%');
+    if (Math.abs(s.side) >= 0.05) parts.push((s.side > 0 ? 'Sağ ' : 'Sol ') + Math.round(Math.abs(s.side)*100) + '%');
+    return parts.join(' · ');
+  };
+  function shortText() {
+    const s = HT.spin, parts = [];
+    if (Math.abs(s.top) >= 0.05) parts.push((s.top > 0 ? '↑' : '↓') + Math.round(Math.abs(s.top)*100));
+    if (Math.abs(s.side) >= 0.05) parts.push((s.side > 0 ? '→' : '←') + Math.round(Math.abs(s.side)*100));
+    return parts.join(' ');
+  }
+  function sync() {
+    const t = HT.spinText(), st = shortText();
+    document.querySelectorAll('[data-spinpad]').forEach(p => {
+      const d = p.querySelector('.dot');
+      d.style.left = (50 + HT.spin.side*38) + '%';
+      d.style.top = (50 - HT.spin.top*38) + '%';
+      p.setAttribute('aria-valuetext', t || 'Ortadan');
+    });
+    document.querySelectorAll('[data-spintext]').forEach(e => { e.textContent = st || 'Efekt'; e.classList.toggle('on', !!st); });
+  }
+  HT.setSpin = (top, side) => {
+    const L = Math.hypot(top, side); if (L > 1) { top /= L; side /= L; }
+    HT.spin.top = Math.abs(top) < 0.06 ? 0 : top;
+    HT.spin.side = Math.abs(side) < 0.06 ? 0 : side;
+    sync(); HT.subs.forEach(f => f());
+  };
+
+  document.querySelectorAll('[data-spinpad]').forEach(pad => {
+    let down = false;
+    const set = e => {
+      const r = pad.getBoundingClientRect();
+      const x = ((e.clientX - r.left)/r.width*2 - 1)/0.76, y = ((e.clientY - r.top)/r.height*2 - 1)/0.76;
+      HT.setSpin(-y, x);
+    };
+    // Çift dokunma = sıfırla. touchstart engellendiği için dokunmatikte dblclick gelmez; pointer zamanlamasıyla algılanır.
+    let lastTap = 0, lastPos = null;
+    pad.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const now = e.timeStamp;
+      if (lastPos && now - lastTap < 350 && Math.hypot(e.clientX - lastPos.x, e.clientY - lastPos.y) < 24) {
+        lastTap = 0; lastPos = null; down = false; HT.setSpin(0, 0); return;
+      }
+      lastTap = now; lastPos = {x:e.clientX, y:e.clientY};
+      down = true; pad.setPointerCapture(e.pointerId); set(e);
+    });
+    pad.addEventListener('pointermove', e => { if (down) { set(e); e.preventDefault(); } });
+    pad.addEventListener('pointerup', () => { down = false; });
+    pad.addEventListener('pointercancel', () => { down = false; });
+    pad.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+    pad.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+    pad.addEventListener('keydown', e => {
+      const m = {ArrowUp:[0.1, 0], ArrowDown:[-0.1, 0], ArrowLeft:[0, -0.1], ArrowRight:[0, 0.1]}[e.key];
+      if (!m) return;
+      HT.setSpin(clamp(HT.spin.top + m[0], -1, 1), clamp(HT.spin.side + m[1], -1, 1)); e.preventDefault();
+    });
+  });
+  document.querySelectorAll('[data-spinreset]').forEach(b => b.addEventListener('click', () => HT.setSpin(0, 0)));
+  sync();
+
+  // ---------- engel toplar ----------
+  // a→b doğrusu boyunca giden bir topun merkezi, engel merkezine rr'den fazla yaklaşıyorsa yol kapalıdır.
+  // Dönüş: yol üzerindeki ilk engelin sırası ya da null.
+  HT.segBlock = (a, b, obs, rr) => {
+    if (!obs || !obs.length) return null;
+    const vx = b.x - a.x, vy = b.y - a.y, L2 = vx*vx + vy*vy;
+    let best = null;
+    obs.forEach((o, i) => {
+      const t = L2 > 0 ? clamp(((o.x - a.x)*vx + (o.y - a.y)*vy)/L2, 0, 1) : 0;
+      if (Math.hypot(a.x + vx*t - o.x, a.y + vy*t - o.y) < rr && (!best || t < best.t)) best = {i, t};
+    });
+    return best ? best.i : null;
+  };
+
+  // ---------- cep önerisi: kesme açısı + mesafe + yan cep giriş açısı + engeller ----------
+  // list: [{aim:{x,y}, side:bool, sideAxis:'x'|'y'}], c/t: beyaz ve hedef, R2: 2×top yarıçapı, cmPerUnit: birim→cm, obs: engel merkezleri
+  HT.rankPockets = (list, c, t, R2, cmPerUnit, obs) => {
+    const rows = list.map((pk, k) => {
+      let ux = pk.aim.x - t.x, uy = pk.aim.y - t.y; const tp = Math.hypot(ux, uy) || 1e-6; ux /= tp; uy /= tp;
+      const g = {x:t.x - R2*ux, y:t.y - R2*uy};
+      let dx = g.x - c.x, dy = g.y - c.y; const cg = Math.hypot(dx, dy) || 1e-6; dx /= cg; dy /= cg;
+      const cut = Math.acos(clamp(dx*ux + dy*uy, -1, 1))*180/Math.PI;
+      const sideDev = pk.side ? Math.acos(Math.min(1, Math.abs(pk.sideAxis === 'x' ? ux : uy)))*180/Math.PI : 0;
+      const blocked = HT.segBlock(c, g, obs, R2*0.98) !== null || HT.segBlock(t, pk.aim, obs, R2*0.98) !== null;
+      const possible = cut < 88 && !blocked;
+      const good = possible && cut <= 75 && !(pk.side && sideDev > 55);
+      const score = cut + tp*cmPerUnit*0.2 + (pk.side && sideDev > 55 ? 60 : 0) + (cut > 75 ? 30 : 0);
+      return {k, cut, tp, possible, blocked, good, score};
+    });
+    let best = null;
+    for (const r of rows) if (r.possible && (!best || r.score < best.score)) best = r;
+    return {list:rows, best:best ? best.k : null};
+  };
+
+  // ---------- fizik (cm, s) ----------
+  // Top durumu: v = merkez hızı, vs = "dönüşün ima ettiği hız" (yatay eksenli dönüş; top yuvarlanırken vs = v),
+  // W = dikey eksenli yan efekt, çevre hızı olarak (cm/s; + = sağ efekt). Çuha üstünde v ≠ vs iken top kayar:
+  // sürtünme v'yi vs'ye doğru çeker (dv = a·dt, dvs = −2,5·a·dt) ve kayma bitince 5/7·v + 2/7·vs ile yuvarlanır.
+  // Kaynaklar: standart katı küre modeli (Alciatore/Shepard), top-top sürtünmesi μ(v) ≈ 0,00995 + 0,108·e^(−1,088·v[m/s]).
+  const G = 981;
+  const PH = HT.PH = {mus:0.2, mur:0.010, ebb:0.95, muc:0.18, hR:0.27, dt:1/200, squirt:2.6, ld:false};
+  const mub = slip => 0.00995 + 0.108*Math.exp(-1.088*slip/100);
+  const ecush = vn => clamp(0.93 - 0.0011*vn, 0.6, 0.93);          // bant geri sekme katsayısı, giriş hızıyla düşer
+  const POWER = {yavas:{v:70, label:'Yavaş'}, orta:{v:130, label:'Orta'}, sert:{v:220, label:'Sert'}};  // ıstakadan çıkan beyaz hızı, cm/s
+  HT.POWER = POWER; HT.power = 'orta';
+  HT.v0 = () => POWER[HT.power].v;
+  document.querySelectorAll('[data-power]').forEach(sel => sel.addEventListener('change', () => {
+    HT.power = sel.value; document.querySelectorAll('[data-power]').forEach(o => { o.value = HT.power; }); HT.subs.forEach(f => f());
+  }));
+  const vadd = (a, b) => ({x:a.x + b.x, y:a.y + b.y}), vsub = (a, b) => ({x:a.x - b.x, y:a.y - b.y});
+  const vmul = (a, k) => ({x:a.x*k, y:a.y*k}), vdot = (a, b) => a.x*b.x + a.y*b.y, vlen = a => Math.hypot(a.x, a.y);
+  const rightOf = v => ({x:-v.y, y:v.x});                          // çizim düzleminde gidiş yönünün sağı
+  const rot = (v, a) => ({x:v.x*Math.cos(a) - v.y*Math.sin(a), y:v.x*Math.sin(a) + v.y*Math.cos(a)});
+
+  // Düz çizgide kayma→yuvarlanma: v0 hızı ve s0 = ωR/v oranıyla (1 doğal yuvarlanma, <0 alt efekt) çıkan top d cm sonra
+  HT.slideRoll = (v0, s0, d) => {
+    const a = PH.mus*G, slip = v0*(1 - s0), b = PH.mur*G;
+    if (v0 <= 0) return {v:0, s:1};
+    let vr = v0, dr = 0;
+    if (Math.abs(slip) > 1e-6) {
+      const sg = Math.sign(slip), tr = Math.abs(slip)/(3.5*a);
+      dr = v0*tr - 0.5*sg*a*tr*tr;
+      if (d <= dr) {
+        const t = sg > 0 ? (v0 - Math.sqrt(Math.max(0, v0*v0 - 2*a*d)))/a : (-v0 + Math.sqrt(v0*v0 + 2*a*d))/a;
+        const v = v0 - sg*a*t, wR = s0*v0 + sg*2.5*a*t;
+        return {v, s:v > 1e-6 ? wR/v : 1};
+      }
+      vr = v0 - sg*a*tr;
+    }
+    const v2 = vr*vr - 2*b*(d - dr);
+    return {v:v2 > 0 ? Math.sqrt(v2) : 0, s:1};
+  };
+  HT.rollDist = (v0, s0) => {                                       // durana kadar toplam yol
+    const a = PH.mus*G, slip = v0*(1 - s0), b = PH.mur*G;
+    if (Math.abs(slip) < 1e-6) return v0*v0/(2*b);
+    const sg = Math.sign(slip), tr = Math.abs(slip)/(3.5*a), vr = v0 - sg*a*tr;
+    return v0*tr - 0.5*sg*a*tr*tr + vr*vr/(2*b);
+  };
+  // Istakanın vuruş noktasından ilk durum: top/side pedde −1…1 (tam = 0,5R ofset) → s0 = 2,5·b, W0 = 2,5·b_yan·v0
+  HT.contact = (v0, top, side, d) => {
+    const r = HT.slideRoll(v0, 1.25*top, d);
+    return {v:r.v, s:r.s, W:1.25*side*v0*Math.exp(-d/600)};
+  };
+  HT.speedAfter = (v0, d) => HT.contact(v0, HT.spin.top, 0, d).v;
+  HT.travel = v => HT.rollDist(v, 0);                              // vuruşla (efektsiz) bırakılan topun toplam yolu
+
+  // Top-top çarpışması. v, vs: beyazın hız ve dönüş-hızı vektörleri, W: yan efekt, n: beyazdan hedefe birim normal.
+  // Teğetsel sürtünme hedefi sürtünme yönünde "fırlatır" (throw); kayma durursa sürtünme biter (7'ye bölme: iki top da döner).
+  function collide(v, vs, W, n) {
+    const vn = vdot(v, n); if (vn <= 0) return null;
+    const Jn = (1 + PH.ebb)/2*vn;
+    const surf = vsub(v, vmul(rightOf(n), W));                    // temas noktasının yatay hızı (yan efekt dahil)
+    const ht = vsub(surf, vmul(n, vdot(surf, n))), htl = vlen(ht);
+    const vz = -vdot(vs, n);                                       // üst/alt efektin temas noktasında dikey kayması
+    const slip = Math.hypot(htl, vz);
+    const Jt = slip > 1e-9 ? Math.min(mub(slip)*Jn, slip/7) : 0;
+    const tH = htl > 1e-9 ? vmul(ht, Jt/slip) : {x:0, y:0};
+    return {vo:vadd(vmul(n, Jn), tH), vc:vsub(vsub(v, vmul(n, Jn)), tH), vsc:vs, Wc:W,
+      throwDeg:Math.atan2(vlen(tH), Jn)*180/Math.PI};
+  }
+  HT.collide = collide;
+
+  // Hedef topu u yönüne göndermek için gereken çarpışma normali (throw düzeltmeli). st0: gelen topun ilk durumu.
+  HT.aimThrough = (from, ball, u, R, st0) => {
+    let n = {x:u.x, y:u.y};
+    const ua = Math.atan2(u.y, u.x);
+    for (let k = 0; k < 3; k++) {
+      const g = {x:ball.x - 2*R*n.x, y:ball.y - 2*R*n.y}, dd = norm(vsub(g, from)), d1 = dist(from, g);
+      const st = HT.contact(st0.v0, st0.top, st0.side, d1); if (st.v < 1) break;
+      const col = collide(vmul(dd, st.v), vmul(dd, st.s*st.v), st.W, n); if (!col) break;
+      let e = Math.atan2(col.vo.y, col.vo.x) - ua; e = Math.atan2(Math.sin(e), Math.cos(e));
+      n = rot(n, -e);
+    }
+    return n;
+  };
+
+  // Bant çarpışması (n: banda doğru birim normal). Bant burnu top merkezinin ~0,27R üstünde olduğundan
+  // dikey itki üst/alt dönüşü değiştirir: yuvarlanan top banttan sonra ileri doğru kıvrılır (açı "uzar").
+  function cushion(st, n) {
+    const tt = rightOf(n), vn = vdot(st.v, n), vt = vdot(st.v, tt), e = ecush(vn);
+    const slipT = vt - st.W, Jmax = PH.muc*(1 + e)*vn;            // yan efektin temas noktasındaki kayması
+    const J = Math.sign(slipT)*Math.min(Jmax, Math.abs(slipT)/3.5);
+    const vs_n = vdot(st.vs, n) - 2.5*PH.hR*(1 + e)*vn, vs_t = vdot(st.vs, tt);
+    const v = vadd(vmul(tt, vt - J), vmul(n, -e*vn));
+    return {v, vs:vadd(vmul(tt, vs_t), vmul(n, vs_n)), W:st.W + 2.5*J, inV:st.v};
+  }
+
+  // Zaman adımlı simülasyon (cm düzleminde).
+  // o: {p, v, vs, W, R, bounds, pockets:[{x,y,r}], obs, rr, tmax, maxRails, watch:{p, afterRails}}
+  HT.simulate = o => {
+    const a = PH.mus*G, b = PH.mur*G, bn = o.bounds;
+    let p = {...o.p}, v = {...o.v}, vs = {...o.vs}, W = o.W || 0, t = 0, since = 0;
+    const res = {pts:[{...p}], rails:[], scratch:null, ball:null, halt:false, end:null, watch:null, len:0, stateAt:null};
+    let wbest = null;
+    while (t < (o.tmax || 15)) {
+      const sp = vlen(v), sl = vsub(v, vs), sll = vlen(sl);
+      if (sp < 0.8 && sll < 0.8) break;
+      const dt = Math.min(0.02, 0.7/Math.max(sp, 1));
+      if (sll > 0.3) {
+        if (3.5*a*dt >= sll) { v = vadd(vmul(v, 5/7), vmul(vs, 2/7)); vs = {...v}; }
+        else { const acc = vmul(sl, -a/sll); v = vadd(v, vmul(acc, dt)); vs = vsub(vs, vmul(acc, 2.5*dt)); }
+      } else {
+        const nv = sp - b*dt; if (nv <= 0) { v = {x:0, y:0}; vs = {x:0, y:0}; break; }
+        v = vmul(v, nv/sp); vs = {...v};
+      }
+      W *= 1 - dt/8;
+      let np = vadd(p, vmul(v, dt));
+      const pk = o.pockets.find(q => dist(np, q) < q.r);
+      if (pk) {
+        res.scratch = o.pockets.indexOf(pk); res.halt = true; p = np; res.pts.push({...p}); res.stateAt = {v, vs, W};
+        if (o.watch && res.rails.length >= o.watch.afterRails) { const d = dist(p, o.watch.p); if (!wbest || d <= wbest.d) wbest = {d, p:{...p}, v:{...v}, vs:{...vs}, W, len:res.len, n:res.pts.length}; wbest.passed = true; }
+        break;
+      }
+      if (o.obs && o.obs.length) {
+        const hi = o.obs.findIndex(q => dist(np, q) < o.rr);
+        if (hi >= 0) { res.ball = hi; res.halt = true; res.pts.push({...p}); res.stateAt = {v, vs, W}; break; }
+      }
+      let hitN = null;
+      if (np.x < bn.x0 || np.x > bn.x1 || np.y < bn.y0 || np.y > bn.y1) {
+        // cep ağzında bant yok: top ağızdan içeri girer (köşe ~9 cm, orta ~8 cm)
+        const mouth = o.pockets.find(q => dist(np, q) < (q.m || q.r + 3));
+        if (mouth) {
+          const depth = Math.max(bn.x0 - np.x, np.x - bn.x1, bn.y0 - np.y, np.y - bn.y1);
+          if (depth > 2.5) { res.scratch = o.pockets.indexOf(mouth); res.halt = true; p = np; res.pts.push({...p}); res.stateAt = {v, vs, W};
+            if (o.watch && res.rails.length >= o.watch.afterRails) { const d = dist(p, o.watch.p); if (!wbest || d <= wbest.d) wbest = {d, p:{...p}, v:{...v}, vs:{...vs}, W, len:res.len, n:res.pts.length}; wbest.passed = true; }
+            break; }
+        } else {
+          if (np.x < bn.x0) { np.x = bn.x0; hitN = {x:-1, y:0}; } else if (np.x > bn.x1) { np.x = bn.x1; hitN = {x:1, y:0}; }
+          if (np.y < bn.y0) { np.y = bn.y0; hitN = {x:0, y:-1}; } else if (np.y > bn.y1) { np.y = bn.y1; hitN = {x:0, y:1}; }
+        }
+      }
+      res.len += dist(p, np); since += dist(p, np); p = np; t += dt;
+      if (hitN && vdot(v, hitN) > 0) {
+        const c = cushion({v, vs, W}, hitN);
+        const inAng = Math.acos(clamp(vdot(norm(v), hitN), -1, 1))*180/Math.PI;
+        v = c.v; vs = c.vs; W = c.W;
+        res.rails.push({p:{...p}, inAng, outAng:Math.acos(clamp(-vdot(norm(v), hitN), -1, 1))*180/Math.PI});
+        res.pts.push({...p}); since = 0;
+        if (o.maxRails !== undefined && res.rails.length > o.maxRails) { res.halt = true; break; }
+      }
+      if (since > 1.5) { res.pts.push({...p}); since = 0; }
+      if (o.watch && res.rails.length >= o.watch.afterRails) {
+        const d = dist(p, o.watch.p);
+        if (!wbest || d < wbest.d) wbest = {d, p:{...p}, v:{...v}, vs:{...vs}, W, len:res.len, n:res.pts.length};
+        else if (d > wbest.d + 1) { wbest.passed = true; break; }  // en yakın geçiş geride kaldı
+      }
+    }
+    if (wbest) {
+      const off = Math.sign(vdot(rightOf(norm(wbest.v)), vsub(o.watch.p, wbest.p)) || 1)*wbest.d;
+      res.watch = {...wbest, off};
+    }
+    res.pts.push({...p});
+    if (!res.halt) res.end = {...p};
+    return res;
+  };
+
+  // Beyazın çarpışma sonrası yolu (eski arayüz korunur). o: {G, d, u(=çarpışma normali), bounds, scale, pockets, mirror,
+  // obs, rr, v0, d1, top, side, state?}. Birimler scale ile cm'ye çevrilir.
+  HT.spinPath = o => {
+    const sc = o.scale || 1, C = p => ({x:p.x/sc, y:p.y/sc}), B = p => ({x:p.x*sc, y:p.y*sc});
+    const top = o.top !== undefined ? o.top : HT.spin.top;
+    const side = (o.side !== undefined ? o.side : HT.spin.side)*(o.mirror ? -1 : 1);
+    const v0 = o.v0 !== undefined ? o.v0 : HT.v0();
+    if (vdot(o.d, o.u) <= Math.cos(88*Math.PI/180)) return null;
+    let st;
+    if (o.state) { const k = v0/o.state.v0ref; st = {v:o.state.v*k, vs:vmul(o.state.vs, k), W:o.state.W*k, dir:o.d}; }
+    else { const c = HT.contact(v0, top, side, o.d1 !== undefined ? o.d1 : 60); st = {v:c.v, vs:vmul(o.d, c.s*c.v), W:c.W}; }
+    if (st.v < 1) return null;
+    const col = collide(vmul(o.d, st.v), st.vs, st.W, o.u); if (!col) return null;
+    const bn = o.bounds;
+    const sim = HT.simulate({p:C(o.G), v:col.vc, vs:col.vsc, W:col.Wc, bounds:{x0:bn.x0/sc, y0:bn.y0/sc, x1:bn.x1/sc, y1:bn.y1/sc},
+      pockets:o.pockets.map(q => ({x:q.x/sc, y:q.y/sc, r:q.r/sc})), obs:(o.obs || []).map(C), rr:o.rr/sc});
+    const r0 = sim.rails[0];
+    return {pts:sim.pts.map(B), stop:vlen(col.vc) < 2 && vlen(vsub(col.vsc, col.vc)) < 2, bounce:r0 ? {p:B(r0.p), inAng:r0.inAng, outAng:r0.outAng} : null,
+      rails:sim.rails.length, scratch:sim.scratch, ball:sim.ball, halt:sim.halt, curved:vlen(vsub(col.vsc, col.vc)) > 3,
+      rr:o.rr, end:sim.end ? B(sim.end) : null, throwDeg:col.throwDeg, vc:col.vc};
+  };
+  // Istaka sapması (squirt): yan efektle beyaz ıstaka çizgisinden efektin tersine kaçar. Uzun mesafe ve yavaş vuruşta
+  // çuhaya sürtünme (swerve) bunun bir kısmını geri alır (kaba yaklaşım).
+  HT.squirtDeg = (side, d1, v0) => side*(PH.ld ? 1.2 : PH.squirt)*(1 - Math.min(0.5, (d1/400)*(110/v0)));
+
+  // ---------- atış motoru (cm düzleminde) ----------
+  // T = {Lx, Ly, R, pockets:[{aim:{x,y}, side, axis:'x'|'y', r}], cue:{x,y}, balls:[{x,y,id}]}
+  // İsabet modeli: beyazın nişan hatası ε1, hedefin yön hatasına d1/(2R·cosθ) katıyla büyür (ince kesme daha hassas).
+  // Hedef cebe tol/d2 açı payıyla girer. ε1 ~ N(0, σ), σ = 0,25° (iyi amatör varsayımı; 1,5 m'de ~0,65 cm sapma).
+  const SIGMA = 0.25*Math.PI/180, DEG = 180/Math.PI;
+  function erf(x) { const t = 1/(1 + 0.3275911*Math.abs(x)); const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x); return x >= 0 ? y : -y; }
+  const chance = eps => erf(eps/(SIGMA*Math.SQRT2));
+  const sub = (a, b) => ({x:a.x - b.x, y:a.y - b.y});
+  const dot = (a, b) => a.x*b.x + a.y*b.y;
+
+  // Cebin ağız toleransı (topun merkezi için, cm): yan cep düz girişte geniş, yatık gelişte hızla daralır;
+  // köşe cep açıortaydan gelişte en geniş.
+  function pocketTol(T, pk, u) {
+    if (pk.side) {
+      const n = pk.axis === 'x' ? {x:Math.sign(pk.aim.x - T.Lx/2), y:0} : {x:0, y:Math.sign(pk.aim.y - T.Ly/2)};
+      const dev = Math.acos(clamp(dot(u, n), -1, 1));
+      return dev > 1.15 ? 0 : 3.2*Math.cos(dev*1.3);
+    }
+    const b = norm({x:Math.sign(pk.aim.x - T.Lx/2), y:Math.sign(pk.aim.y - T.Ly/2)});
+    const dev = Math.acos(clamp(dot(u, b), -1, 1));
+    return dev > Math.PI/2 ? 0 : 2.8*(0.55 + 0.45*Math.cos(2*dev));
+  }
+
+  const RAILS = T => [
+    {axis:'x', c:T.R, lo:0, hi:T.Ly}, {axis:'x', c:T.Lx - T.R, lo:0, hi:T.Ly},
+    {axis:'y', c:T.R, lo:0, hi:T.Lx}, {axis:'y', c:T.Ly - T.R, lo:0, hi:T.Lx}];
+  const mirror = (p, r) => r.axis === 'x' ? {x:2*r.c - p.x, y:p.y} : {x:p.x, y:2*r.c - p.y};
+  // a→b doğrusunun ray merkez çizgisini kestiği nokta; cep ağızlarına 9 cm'den yakınsa geçersiz
+  function railPoint(T, a, b, r) {
+    const ka = r.axis === 'x' ? a.x : a.y, kb = r.axis === 'x' ? b.x : b.y;
+    if ((ka - r.c)*(kb - r.c) >= 0) return null;
+    const t = (r.c - ka)/(kb - ka), p = {x:a.x + (b.x - a.x)*t, y:a.y + (b.y - a.y)*t};
+    const along = r.axis === 'x' ? p.y : p.x;
+    if (along < r.lo + 9 || along > r.hi - 9) return null;
+    for (const pk of T.pockets) {
+      if (!pk.side) continue;
+      const onRail = r.axis === pk.axis && Math.abs((r.axis === 'x' ? pk.aim.x : pk.aim.y) - r.c) < T.R + 2;
+      if (onRail && Math.abs(along - (r.axis === 'x' ? pk.aim.y : pk.aim.x)) < 9) return null;
+    }
+    return p;
+  }
+  const inside = (T, p) => p.x >= T.R - 0.3 && p.y >= T.R - 0.3 && p.x <= T.Lx - T.R + 0.3 && p.y <= T.Ly - T.R + 0.3;
+
+  HT.findShots = (T, opt = {}) => {
+    const R = T.R, R2 = 2*R, rr = R2*0.98, out = [];
+    const types = opt.types || {direct:1, bank:1, kick:1, combo:1};
+    const v0 = opt.v0 !== undefined ? opt.v0 : HT.v0();
+    const top = opt.top !== undefined ? opt.top : HT.spin.top;
+    const side = (opt.side !== undefined ? opt.side : HT.spin.side)*(T.mirror ? -1 : 1);
+    const cueSt = {v0, top, side}, stun = v => ({v0:v, top:0, side:0});
+    const others = (...skip) => T.balls.filter(b => !skip.includes(b));
+    const clear = (a, b, obs) => HT.segBlock(a, b, obs, rr) === null;
+    const cutOf = (d, u) => Math.acos(clamp(dot(d, u), -1, 1));
+    // throw düzeltmeli hayalet: hedef u yönüne gitsin diye çarpışma normali n
+    const ghostT = (ball, u, from, st) => { const n = HT.aimThrough(from, ball, u, R, st); return {g:{x:ball.x - R2*n.x, y:ball.y - R2*n.y}, n}; };
+    const thr = (u, n) => { let e = Math.atan2(u.y, u.x) - Math.atan2(n.y, n.x); return Math.atan2(Math.sin(e), Math.cos(e))*DEG; };
+
+    for (const B of T.balls) T.pockets.forEach((pk, k) => {
+      const u = norm(sub(pk.aim, B)), d2 = dist(B, pk.aim), tol = pocketTol(T, pk, u);
+      const g0 = {x:B.x - R2*u.x, y:B.y - R2*u.y};
+      const objOpen = tol > 0 && inside(T, g0) && clear(B, pk.aim, others(B));
+      // 1) düz
+      if (objOpen && types.direct) {
+        const {g, n} = ghostT(B, u, T.cue, cueSt);
+        const d1 = dist(T.cue, g), dd = norm(sub(g, T.cue)), th = cutOf(dd, n);
+        if (inside(T, g) && d1 > 0.5 && th < 80/DEG && clear(T.cue, g, T.balls)) {
+          const eps1 = Math.atan(tol/d2)*R2*Math.cos(th)/d1;
+          out.push({type:'direct', ball:B, pocket:k, cut:th*DEG, d1, d2, aim:dd, prob:chance(eps1), throwDeg:thr(u, n),
+            cuePts:[T.cue, g], objPts:[B, pk.aim], ghosts:[g], contact:{G:g, d:dd, u:n}, objDist:d2});
+        }
+      }
+      // 2) kaçamak (ayna ile kaba aday; fizikle sonra düzeltilir)
+      if (objOpen && types.kick) for (const r of RAILS(T)) {
+        const gm = mirror(g0, r), K = railPoint(T, T.cue, gm, r); if (!K) continue;
+        if (!clear(T.cue, K, T.balls) || !clear(K, g0, T.balls)) continue;
+        const dd = norm(sub(g0, K)), th = cutOf(dd, u); if (th > 65/DEG) continue;
+        const d1 = dist(T.cue, K) + dist(K, g0);
+        const eps1 = 0.65*Math.atan(tol/d2)*R2*Math.cos(th)/d1;
+        out.push({type:'kick', ball:B, pocket:k, cut:th*DEG, d1, d2, aim:norm(sub(K, T.cue)), prob:chance(eps1), rail:r, u,
+          cuePts:[T.cue, K, g0], railPts:[K], objPts:[B, pk.aim], ghosts:[g0], contact:{G:g0, d:dd, u}, objDist:d2, cueRails:1});
+      }
+      // 3) bant (ayna ile kaba aday; fizikle sonra düzeltilir)
+      if (types.bank) for (const r of RAILS(T)) {
+        const onRail = Math.abs((r.axis === 'x' ? pk.aim.x : pk.aim.y) - (r.c < T.R + 1 ? 0 : r.axis === 'x' ? T.Lx : T.Ly)) < 1;
+        if (onRail) continue;
+        const pm = mirror(pk.aim, r), Bp = railPoint(T, B, pm, r); if (!Bp) continue;
+        const u2 = norm(sub(pk.aim, Bp)), tol2 = pocketTol(T, pk, u2); if (tol2 <= 0) continue;
+        if (!clear(B, Bp, others(B)) || !clear(Bp, pk.aim, others(B))) continue;
+        const ub = norm(sub(Bp, B)), {g: gb, n: nb} = ghostT(B, ub, T.cue, cueSt); if (!inside(T, gb)) continue;
+        const d1 = dist(T.cue, gb), dd = norm(sub(gb, T.cue)), th = cutOf(dd, nb);
+        if (d1 < 0.5 || th > 70/DEG || !clear(T.cue, gb, T.balls)) continue;
+        const db = dist(B, Bp) + dist(Bp, pk.aim);
+        const eps1 = 0.6*Math.atan(tol2/db)*R2*Math.cos(th)/d1;
+        out.push({type:'bank', ball:B, pocket:k, cut:th*DEG, d1, d2:db, aim:dd, prob:chance(eps1), rail:r, tol2, throwDeg:thr(ub, nb),
+          cuePts:[T.cue, gb], objPts:[B, Bp, pk.aim], railPts:[Bp], ghosts:[gb], contact:{G:gb, d:dd, u:nb}, objDist:db, objRails:1});
+      }
+      // 4) kombine: beyaz → A → B → cep (her iki çarpışmada throw)
+      if (types.combo && objOpen) for (const A of T.balls) {
+        if (A === B) continue;
+        const uA0 = norm(sub(g0, A)), vA = v0*0.6;
+        const nB = HT.aimThrough(A, B, u, R, stun(vA)), gB = {x:B.x - R2*nB.x, y:B.y - R2*nB.y};
+        if (!inside(T, gB)) continue;
+        const uA = norm(sub(gB, A)), th2 = cutOf(uA, nB); if (th2 > 55/DEG) continue;
+        const dAB = dist(A, gB); if (dAB < 0.5 || !clear(A, gB, others(A, B))) continue;
+        const {g: ga, n: na} = ghostT(A, uA, T.cue, cueSt); if (!inside(T, ga)) continue;
+        const d1 = dist(T.cue, ga), dd = norm(sub(ga, T.cue)), th1 = cutOf(dd, na);
+        if (d1 < 0.5 || th1 > 65/DEG || !clear(T.cue, ga, T.balls)) continue;
+        void uA0;
+        const epsB = Math.atan(tol/d2), epsA = epsB*R2*Math.cos(th2)/dAB, eps1 = epsA*R2*Math.cos(th1)/d1;
+        out.push({type:'combo', ball:B, first:A, pocket:k, cut:th1*DEG, cut2:th2*DEG, d1, d2, aim:dd, prob:chance(eps1), throwDeg:thr(uA, na),
+          cuePts:[T.cue, ga], objPts:[A, gB], obj2Pts:[B, pk.aim], ghosts:[ga, gB], contact:{G:ga, d:dd, u:na}, objDist:dAB});
+      }
+    });
+    out.sort((a, b) => b.prob - a.prob);
+    // Bant ve kaçamak adaylarından en umutlularını fizik simülasyonuyla yeniden çöz (ayna açısı gerçekte tutmaz)
+    if (!opt.noRefine) {
+      let budget = opt.refine !== undefined ? opt.refine : 4;
+      for (let i = 0; i < out.length && budget > 0; i++) {
+        const s = out[i]; if (s.type !== 'bank' && s.type !== 'kick') continue;
+        budget--;
+        // önce seçili güçle; olmazsa daha sert vuruşla dene (gerekirse "sert vur" önerilir)
+        const order = ['yavas', 'orta', 'sert'].filter(k => POWER[k].v >= v0 - 1);
+        let ok = false;
+        for (const pw of order.length ? order : ['sert']) {
+          const c = {...s}, st2 = {...cueSt, v0:POWER[pw].v};
+          if (s.type === 'bank' ? refineBank(T, c, st2) : refineKick(T, c, st2)) {
+            Object.assign(s, c); ok = true;
+            if (POWER[pw].v > v0 + 1) { s.needPower = pw; s.prob *= 0.9; }
+            break;
+          }
+        }
+        if (!ok) { out.splice(i, 1); i--; }
+      }
+      out.sort((a, b) => b.prob - a.prob);
+    }
+    return out;
+  };
+
+  const simBase = T => ({bounds:{x0:T.R, y0:T.R, x1:T.Lx - T.R, y1:T.Ly - T.R}, pockets:T.pockets.map(p => ({x:p.x, y:p.y, r:p.r})), rr:2*T.R*0.98});
+  // f(açı) işaret değiştirdiği yerde ikiye bölme; a0 civarında ±span tarar
+  function solveAngle(f, a0, span = 12) {
+    let prev = null, best = null;
+    for (let k = -span; k <= span; k += 2) {
+      const a = a0 + k*Math.PI/180, y = f(a);
+      if (y === null) { prev = null; continue; }
+      if (prev && Math.sign(prev.y) !== Math.sign(y)) {
+        const c = {lo:prev, hi:{a, y}};
+        if (!best || Math.abs((c.lo.a + c.hi.a)/2 - a0) < Math.abs((best.lo.a + best.hi.a)/2 - a0)) best = c;
+      }
+      prev = {a, y};
+    }
+    if (!best) return null;
+    let {lo, hi} = best;
+    for (let it = 0; it < 12; it++) {
+      const m = (lo.a + hi.a)/2, y = f(m); if (y === null) return null;
+      if (Math.sign(y) === Math.sign(lo.y)) lo = {a:m, y}; else hi = {a:m, y};
+    }
+    return (lo.a + hi.a)/2;
+  }
+  function refineBank(T, s, cueSt) {
+    const B = s.ball, pk = T.pockets[s.pocket], base = simBase(T), obs = T.balls.filter(b => b !== B);
+    let cut = s.cut, a = Math.atan2(s.objPts[1].y - B.y, s.objPts[1].x - B.x), last = null, n = null, g = null, d1 = s.d1, th = 0, dd = null, vo = 0;
+    for (let round = 0; round < 3; round++) {
+      const st = HT.contact(cueSt.v0, cueSt.top, cueSt.side, d1);
+      vo = st.v*Math.cos(cut/DEG)*(1 + PH.ebb)/2;
+      if (vo < 5) return false;
+      const f = ang => {
+        const sim = HT.simulate({...base, p:B, v:{x:Math.cos(ang)*vo, y:Math.sin(ang)*vo}, vs:{x:0, y:0}, W:0, obs, maxRails:1, watch:{p:pk.aim, afterRails:1}});
+        if (sim.scratch !== null && sim.scratch !== s.pocket) return null;
+        if (sim.ball !== null || !sim.rails.length || !sim.watch || !sim.watch.passed) return null;   // cebe varmadan duran yol çözüm değil
+        last = sim;
+        if (sim.scratch === s.pocket) return 1e-3*(Math.sign(sim.watch.off) || 1);
+        return sim.watch.off;
+      };
+      const r = solveAngle(f, a); if (r === null) return false;
+      a = r; f(a);
+      if (!last || last.scratch !== s.pocket) return false;          // simülasyonda gerçekten cebe girmeli
+      const ub = {x:Math.cos(a), y:Math.sin(a)};
+      n = HT.aimThrough(T.cue, B, ub, T.R, cueSt);
+      g = {x:B.x - 2*T.R*n.x, y:B.y - 2*T.R*n.y};
+      if (!inside(T, g) || HT.segBlock(T.cue, g, T.balls, 2*T.R*0.98) !== null) return false;
+      d1 = dist(T.cue, g); dd = norm(sub(g, T.cue)); th = Math.acos(clamp(dot(dd, n), -1, 1)); cut = th*DEG;
+      if (th > 70/DEG) return false;
+    }
+    const rp = last.rails[0].p, db = last.len;
+    const tol2 = pocketTol(T, pk, norm(sub(pk.aim, rp)));
+    Object.assign(s, {cut, d1, aim:dd, objPts:[B, ...last.pts.slice(1)].filter((p, i, A) => i === 0 || dist(p, A[i - 1]) > 0.2),
+      railPts:[rp], ghosts:[g], contact:{G:g, d:dd, u:n}, cuePts:[T.cue, g], objDist:db, d2:db, physics:true, launch:a, launchV:vo,
+      throwDeg:(() => { let e = a - Math.atan2(n.y, n.x); return Math.atan2(Math.sin(e), Math.cos(e))*DEG; })(),
+      bankIn:last.rails[0].inAng, bankOut:last.rails[0].outAng,
+      prob:chance(0.75*Math.atan(Math.max(tol2, 0.5)/db)*2*T.R*Math.cos(th)/d1)});
+    return true;
+  }
+  function refineKick(T, s, cueSt) {
+    const B = s.ball, base = simBase(T), obs = T.balls.filter(b => b !== B);
+    const W0 = 1.25*cueSt.side*cueSt.v0, s0 = 1.25*cueSt.top;
+    let g = s.ghosts[0], n = s.u, last = null;
+    for (let round = 0; round < 2; round++) {
+      const f = a => {
+        const d = {x:Math.cos(a), y:Math.sin(a)};
+        const sim = HT.simulate({...base, p:T.cue, v:vmul(d, cueSt.v0), vs:vmul(d, s0*cueSt.v0), W:W0, obs, maxRails:1, watch:{p:g, afterRails:1}});
+        if (sim.scratch !== null || sim.ball !== null || !sim.rails.length || !sim.watch || !sim.watch.passed) return null;
+        last = sim; return sim.watch.off;
+      };
+      const a = solveAngle(f, Math.atan2(s.aim.y, s.aim.x), 10);
+      if (a === null) return false;
+      f(a); if (!last || !last.watch || Math.abs(last.watch.off) > 1) return false;
+      // gelen yön ve hızla throw'u yeniden hesapla, hayaleti güncelle
+      const w = last.watch, vin = norm(w.v);
+      const col = collide(w.v, w.vs, w.W, n); if (!col) return false;
+      let e = Math.atan2(col.vo.y, col.vo.x) - Math.atan2(s.u.y, s.u.x); e = Math.atan2(Math.sin(e), Math.cos(e));
+      n = rot(n, -e); g = {x:B.x - 2*T.R*n.x, y:B.y - 2*T.R*n.y};
+      s.aim = {x:Math.cos(a), y:Math.sin(a)};
+      s.cst = {v:vlen(w.v), vs:w.vs, W:w.W, v0ref:cueSt.v0};
+      s.contact = {G:g, d:vin, u:n};
+      s.cut = Math.acos(clamp(dot(vin, n), -1, 1))*DEG;
+    }
+    if (s.cut > 70) return false;
+    const pts = last.pts.slice(0, last.watch.n);
+    Object.assign(s, {cuePts:[...pts, g], railPts:[last.rails[0].p], ghosts:[g], d1:last.watch.len, physics:true,
+      prob:chance(0.7*Math.atan(pocketTol(T, T.pockets[s.pocket], s.u)/s.d2)*2*T.R*Math.cos(s.cut/DEG)/last.watch.len)});
+    return true;
+  }
+
+  // Atış metni (Türkçe kısa ad)
+  // Cep halkalarındaki "önerilen cep" isabet modeline göre seçilsin (en iyi atış listesiyle tutarlı)
+  HT.rankByEngine = (rk, T, target) => {
+    if (!rk || !T) return rk;
+    const list = HT.findShots(T, {types:{direct:1}}).filter(s => s.ball.ref === target);
+    rk.best = list.length ? list[0].pocket : null;
+    rk.list.forEach(r => { const s = list.find(x => x.pocket === r.k); r.prob = s ? s.prob : 0; if (!s && r.possible) { r.good = false; } });
+    return rk;
+  };
+  // En iyi atış çipleri
+  HT.renderBest = (box, list, selIdx, pocketName, onPick) => {
+    box.hidden = !list.length; box.textContent = '';
+    list.forEach((s, i) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === selIdx));
+      b.append(`${i + 1}. ${HT.shotName(s)} · ${pocketName(s.pocket)}`);
+      const pr = document.createElement('b'); pr.textContent = `%${Math.round(s.prob*100)}`; b.append(pr);
+      b.addEventListener('click', () => onPick(i));
+      box.append(b);
+    });
+  };
+  // Pozisyon önerisi satırı: 3 güç × 3 efekt arasından sonraki atışı en kolay bırakanı
+  HT.renderAdvice = (box, T, s, ok, mk) => {
+    const span = box.querySelector('span'), btn = box.querySelector('button');
+    if (!T || !s || !ok) { box.hidden = true; return; }
+    const opts = HT.position(T, s, mk);
+    if (!opts.length) { box.hidden = true; return; }
+    const best = opts[0], cur = opts.find(o => o.power === HT.power && Math.abs(o.top - HT.spin.top) < 0.31 && Math.abs(HT.spin.side) < 0.05);
+    const nx = o => o.score < 0 ? 'beyaz cebe düşer' : o.next >= 1 ? 'masa biter' : `sonraki %${Math.round(o.next*100)}`;
+    box.hidden = false;
+    if (cur && cur.score >= best.score - 0.02) { span.textContent = `Pozisyon iyi: ${nx(cur)}`; span.className = 'on'; btn.hidden = true; return; }
+    span.textContent = `Öneri: ${POWER[best.power].label.toLowerCase()} + ${HT.spinWord(best.top)} → ${nx(best)}`;
+    span.className = ''; btn.hidden = false;
+    btn.onclick = () => { HT.power = best.power; document.querySelectorAll('[data-power]').forEach(o => { o.value = best.power; }); HT.setSpin(best.top, 0); };
+  };
+  HT.shotName = s => ({direct:'Düz', bank:'Bant', kick:'Kaçamak', combo:'Kombine'})[s.type];
+  HT.shotText = (s, where, fmt) => {
+    const tail = ` Tahmini isabet %${Math.round(s.prob*100)} (iyi amatör varsayımı).`;
+    if (s.type === 'direct') return `Düz atış: hedef ${where} cebe, kesme ${fmt(s.cut)}°.` + tail;
+    const pw = s.needPower ? ` ${POWER[s.needPower].label.toLowerCase()} vuruş gerekir (güç seçimini değiştir).` : '';
+    if (s.type === 'bank') return `Bant: hedef sarı noktada banda çarpıp ${where} cebe gider (kesme ${fmt(s.cut)}°). Açı, bant fiziğiyle hesaplandı.` + pw + tail;
+    if (s.type === 'kick') return `Kaçamak: düz yol kapalı. Beyazı sarı noktadaki banda gönder; banttan dönüp hedefe çarpar, hedef ${where} cebe gider.` + pw + tail;
+    return `Kombine: beyaz önce ilk topa çarpar (kesme ${fmt(s.cut)}°), o da ikinci topu ${where} cebe gönderir (kesme ${fmt(s.cut2)}°).` + tail;
+  };
+
+  // Hedefin bu güçle cebe ulaşıp ulaşmadığı (bant varsa yol kaybıyla)
+  HT.objReaches = (s, v0, top = HT.spin.top) => {
+    // beyazın temas anındaki hızı (kaçamakta simülasyondan), hedefin aldığı hız (1+e)/2·v·cosθ, sonra kayma→yuvarlanma
+    const v1 = s.cst ? s.cst.v*v0/s.cst.v0ref : HT.contact(v0, top, 0, s.d1).v;
+    const e2 = (1 + PH.ebb)/2;
+    let vo = v1*Math.cos(s.cut/DEG)*e2, need = s.objDist;
+    if (s.type === 'combo') { vo = HT.slideRoll(vo, 0, s.objDist).v*Math.cos(s.cut2/DEG)*e2; need = s.d2; }
+    const L = HT.rollDist(vo, 0)*(s.objRails ? 0.62 : 1);       // bantta ~%38 yol kaybı (e≈0,8)
+    return {v1, reach:L >= need};
+  };
+
+  // Pozisyon: 3 güç × 3 efekt için beyazın duracağı yer ve oradan sonraki en kolay düz atış.
+  // mk(top, side, v1) → beyaz yolu (cm) döndüren fonksiyon; T: motor masası; potted: sokulan top(lar)
+  HT.position = (T, s, mk) => {
+    const rest = T.balls.filter(b => b !== s.ball && b !== s.first);
+    const opts = [];
+    for (const pw of ['yavas', 'orta', 'sert']) for (const top of [-0.6, 0, 0.6]) {
+      const r = HT.objReaches(s, POWER[pw].v, top); if (!r.reach || r.v1 < 1) continue;
+      const sp = mk(top, 0, POWER[pw].v);
+      let next = 0, nextShot = null;
+      if (sp && !sp.halt && sp.end) {
+        const T2 = {...T, cue:sp.end, balls:rest};
+        const list = HT.findShots(T2, {types:{direct:1}, v0:130, top:0, side:0, noRefine:true});
+        if (list.length) { next = list[0].prob; nextShot = list[0]; }
+        else if (!rest.length) next = 1;              // masa bitti
+      } else if (sp && sp.ball !== null) next = 0.15;  // başka topa çarpar: belirsiz
+      const score = sp && sp.scratch !== null ? -1 : next - (pw === 'sert' ? 0.03 : 0);
+      opts.push({power:pw, top, next, score, sp, nextShot});
+    }
+    opts.sort((a, b) => b.score - a.score);
+    return opts;
+  };
+  // Mekanik ayrıntılar: throw, squirt, bant açıları, alt efektin temasa kadar kalanı
+  HT.mechNote = (s, fmt) => {
+    const parts = [], v0 = HT.v0(), side = HT.spin.side, top = HT.spin.top;
+    if (s.throwDeg !== undefined && Math.abs(s.throwDeg) >= 0.3) parts.push(`fırlatma düzeltmesi ${fmt(Math.abs(s.throwDeg))}° (hayalet top buna göre kaydırıldı)`);
+    if (Math.abs(side) >= 0.05) { const q = HT.squirtDeg(side, s.d1, v0); parts.push(`yan efekt beyazı kaçırır: ıstakayı yoldan ${fmt(Math.abs(q))}° ${side > 0 ? 'sağa' : 'sola'} çevir`); }
+    if (top < -0.15 && !s.cst) { const c = HT.contact(v0, top, 0, s.d1); parts.push(c.s >= 0.99 ? 'alt efekt bu mesafede tamamen sönüyor (topa yuvarlanarak varır)' : `alt efekt temasa kadar %${Math.round(Math.max(0, -c.s)/(-1.25*top)*100)} kalıyor`); }
+    if (s.bankIn !== undefined) parts.push(`hedef banda ${fmt(s.bankIn)}° girip ${fmt(s.bankOut)}° çıkar (fiziksel model)`);
+    return parts.length ? ' Mekanik: ' + parts.join('; ') + '.' : '';
+  };
+  HT.spinWord = top => top > 0.3 ? 'üst efekt' : top < -0.3 ? 'alt efekt' : 'efektsiz';
+
+  // Seçilen atışı çiz: map cm→çizim; circ(c) cm dairesini çizim noktalarına çevirir
+  HT.drawShot = (ctx, s, map, R, k = 1) => {
+    const poly = (pts, color, w, dash) => {
+      const q = pts.map(map);
+      ctx.setLineDash([]); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = (w + 2.4)*k; ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = w*k; if (dash) ctx.setLineDash(dash.map(v => v*k)); ctx.stroke(); ctx.setLineDash([]);
+    };
+    const ghost = c => {
+      const pts = []; for (let i = 0; i < 28; i++) { const a = i/28*Math.PI*2; pts.push(map({x:c.x + Math.cos(a)*R, y:c.y + Math.sin(a)*R})); }
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6*k; ctx.setLineDash([4*k, 3*k]); ctx.stroke(); ctx.setLineDash([]);
+    };
+    poly(s.objPts, '#f0c23a', 2.6);
+    if (s.obj2Pts) poly(s.obj2Pts, '#f0c23a', 2.6, [10, 5]);
+    poly(s.cuePts, '#ffffff', 2, [9, 7]);
+    s.ghosts.forEach(ghost);
+    for (const P of s.railPts || [...s.cuePts.slice(1, -1), ...s.objPts.slice(1, -1)]) {   // bant temas noktaları
+      const m = map(P); ctx.fillStyle = '#f0c23a'; ctx.beginPath(); ctx.arc(m.x, m.y, 4*k, 0, Math.PI*2); ctx.fill();
+    }
+  };
+
+  // Beyazın duracağı yer: yarı saydam beyaz top
+  HT.drawStop = (ctx, sp, map, R, k = 1) => {
+    if (!sp || !sp.end || sp.halt) return;
+    const pts = []; for (let i = 0; i < 28; i++) { const a = i/28*Math.PI*2; pts.push(map({x:sp.end.x + Math.cos(a)*R, y:sp.end.y + Math.sin(a)*R})); }
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+    ctx.fillStyle = 'rgba(92,225,230,.28)'; ctx.fill(); ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 2*k; ctx.stroke();
+  };
+
+  // Turkuaz kesikli çizim. map: yol noktasını o anki çizim düzlemine çevirir; k: çizgi kalınlığı çarpanı
+  HT.drawSpin = (ctx, sp, map, k = 1) => {
+    if (!sp) return;
+    const pts = sp.pts.map(map);
+    ctx.setLineDash([]);
+    if (sp.stop || pts.length < 2) {
+      const p = pts[0];
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 4*k; ctx.beginPath(); ctx.arc(p.x, p.y, 8*k, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 2.2*k; ctx.beginPath(); ctx.arc(p.x, p.y, 8*k, 0, Math.PI*2); ctx.stroke();
+      return;
+    }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 4.4*k; ctx.stroke();
+    ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 2.2*k; ctx.setLineDash([8*k, 6*k]); ctx.stroke(); ctx.setLineDash([]);
+    if (sp.bounce) { const b = map(sp.bounce.p); ctx.fillStyle = '#5ce1e6'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.8*k, 0, Math.PI*2); ctx.fill(); }
+    const e = pts[pts.length - 1], bad = sp.scratch !== null;
+    ctx.strokeStyle = bad ? '#ef7d60' : sp.ball !== null ? '#ecc56c' : '#5ce1e6'; ctx.lineWidth = 2.2*k;
+    ctx.beginPath(); ctx.arc(e.x, e.y, (bad ? 9 : 5)*k, 0, Math.PI*2); ctx.stroke();
+  };
+
+  HT.spinNote = (sp, fmt) => {
+    if (!sp) return '';
+    const lbl = HT.spinText(), pw = POWER[HT.power].label.toLowerCase();
+    const pre = `${POWER[HT.power].label} vuruş${lbl ? ', efekt ' + lbl : ''}: `;
+    if (sp.stop) return pre + 'beyaz çarpışmada yerinde durur.';
+    if (sp.scratch !== null) return pre + 'dikkat, beyaz bu yolda cebe düşer.';
+    if (sp.ball !== null) return pre + (sp.bounce ? 'beyaz banttan döndükten sonra başka bir topa çarpar (sarı halka).' : 'beyaz yolunda başka bir topa çarpar (sarı halka).');
+    const rails = sp.rails ? `${sp.rails} bant yapıp ` : '';
+    const first = !sp.bounce ? '' : sp.bounce.inAng < 3 ? ' İlk banda dik çarpıp geri döner.' : ` İlk banda ${fmt(sp.bounce.inAng)}° girer, ${fmt(sp.bounce.outAng)}° çıkar.`;
+    return pre + `beyaz ${rails}turkuaz dairede durur.` + first;
+  };
+})();
+</script>
+
+<script>
 (() => {
   // Dünya koordinatları: masa dikey, 500 x 1000 birim = 127 x 254 cm (9 ft masa oyun alanı)
   const W = 500, H = 1000, RAIL = 40;
@@ -248,7 +990,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     {x:-5, y:H+5, r:26, side:false}, {x:W+5, y:H+5, r:26, side:false}
   ];
 
-  const st = {cue:null, target:null, pocket:null};
+  const st = {cue:null, target:null, pocket:null, obs:[]};
+  let obsMode = false;
+  const OBS_MAX = 15;
   const history = [];
 
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), stage = document.getElementById('stage');
@@ -291,25 +1035,78 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     // Cebe nişan noktası: cep ağzının ortası
     const aimPt = p.side ? {x:p.x < 0 ? 0 : W, y:p.y} : {x:Math.min(W, Math.max(0, p.x)), y:Math.min(H, Math.max(0, p.y))};
     let ux = aimPt.x - t.x, uy = aimPt.y - t.y; const tp = Math.hypot(ux, uy); ux /= tp; uy /= tp;
-    const ghost = {x:t.x - 2*R*ux, y:t.y - 2*R*uy};
+    // fırlatma (throw) düzeltmesi: hedef u yönüne gitsin diye çarpışma normali n biraz döndürülür
+    const nn = HT.aimThrough({x:c.x*CM, y:c.y*CM}, {x:t.x*CM, y:t.y*CM}, {x:ux, y:uy}, R*CM, {v0:HT.v0(), top:HT.spin.top, side:HT.spin.side});
+    const throwDeg = Math.atan2(ux*nn.y - uy*nn.x, ux*nn.x + uy*nn.y)*180/Math.PI;
+    const ghost = {x:t.x - 2*R*nn.x, y:t.y - 2*R*nn.y};
     let dx = ghost.x - c.x, dy = ghost.y - c.y; const cg = Math.hypot(dx, dy);
     if (cg < 0.5) return {ghost, aimPt, bad:'Beyaz top hayalet topun tam üstünde. Beyazı biraz uzaklaştır.'};
     dx /= cg; dy /= cg;
-    const cut = Math.acos(Math.max(-1, Math.min(1, dx*ux + dy*uy))) * 180/Math.PI;
+    const cut = Math.acos(Math.max(-1, Math.min(1, dx*nn.x + dy*nn.y))) * 180/Math.PI;
     // Ekran açısı: 0° sağ, saat yönünün tersine artar
     const cs = toScreen(c), gs = toScreen(ghost);
     let ang = Math.atan2(-(gs.y - cs.y), gs.x - cs.x) * 180/Math.PI;
     ang = (ang + 360) % 360;
     // Teğet çizgi (90° kuralı): efektsiz beyazın çarpmadan sonra kayacağı yön
-    let tx = dx - (dx*ux + dy*uy)*ux, ty = dy - (dx*ux + dy*uy)*uy; const tl = Math.hypot(tx, ty);
+    let tx = dx - (dx*nn.x + dy*nn.y)*nn.x, ty = dy - (dx*nn.x + dy*nn.y)*nn.y; const tl = Math.hypot(tx, ty);
     const tangent = tl > 0.02 ? {x:tx/tl, y:ty/tl} : null;
     // Yan cebe giriş açısı (ray çizgisine göre dik sapma)
     let sideDev = null;
     if (p.side) sideDev = Math.acos(Math.min(1, Math.abs(ux))) * 180/Math.PI;
     // Beyaz yolu hedef topa hayalet noktadan önce çarpıyor mu? (kesme ≥ 90 ise kesin)
-    const contact = {x:t.x - R*ux, y:t.y - R*uy};
-    return {ghost, aimPt, ang, cut, tangent, sideDev, contact, cg, tp, dir:{x:dx, y:dy}, u:{x:ux, y:uy}};
+    const contact = {x:t.x - R*nn.x, y:t.y - R*nn.y};
+    // Engeller: beyazın hayalete, hedefin cebe giden yolunda top var mı?
+    const cueBlock = HT.segBlock(c, ghost, st.obs, 2*R*0.98), objBlock = HT.segBlock(t, aimPt, st.obs, 2*R*0.98);
+    return {ghost, aimPt, ang, cut, tangent, sideDev, contact, cg, tp, dir:{x:dx, y:dy}, u:nn, uObj:{x:ux, y:uy}, cueBlock, objBlock, throwDeg};
   }
+
+  // ---------- efekt yolu ve cep önerisi ----------
+  const aimOf = p => p.side ? {x:p.x < 0 ? 0 : W, y:p.y} : {x:Math.min(W, Math.max(0, p.x)), y:Math.min(H, Math.max(0, p.y))};
+  function rankTable() {
+    if (!st.cue || !st.target) return null;
+    const rk = HT.rankPockets(POCKETS.map(p => ({aim:aimOf(p), side:p.side, sideAxis:'x'})), st.cue, st.target, 2*R, CM, st.obs);
+    return HT.rankByEngine(rk, engineTable(), st.target);
+  }
+  function spinPathTable(sol) {
+    if (!sol || sol.ang === undefined || sol.cut >= 88) return null;
+    return HT.spinPath({G:sol.ghost, d:sol.dir, u:sol.u, bounds:{x0:R, y0:R, x1:W - R, y1:H - R},
+      scale:1/CM, pockets:POCKETS.map(p => ({x:p.x, y:p.y, r:p.r})), mirror:false, obs:st.obs, rr:2*R,
+      v0:HT.v0(), d1:sol.cg*CM});
+  }
+
+  // ---------- atış motoru bağlantısı (cm) ----------
+  const toCm = p => ({x:p.x*CM, y:p.y*CM}), fromCm = p => ({x:p.x/CM, y:p.y/CM});
+  let sel = null, bestList = [], selIdx = -1;
+  function engineTable() {
+    if (!st.cue) return null;
+    return {Lx:W*CM, Ly:H*CM, R:R*CM, cue:toCm(st.cue),
+      balls:[st.target, ...st.obs].filter(Boolean).map(b => ({...toCm(b), ref:b})),
+      pockets:POCKETS.map(p => ({aim:toCm(aimOf(p)), side:p.side, axis:'x', r:p.r*CM, x:p.x*CM, y:p.y*CM}))};
+  }
+  // seçilen atıştan sonra beyazın yolu (cm)
+  function shotPath(T, s, top, side, v0 = HT.v0()) {
+    const gone = [s.ball, s.first];
+    return HT.spinPath({G:s.contact.G, d:s.contact.d, u:s.contact.u, bounds:{x0:T.R, y0:T.R, x1:T.Lx - T.R, y1:T.Ly - T.R},
+      scale:1, pockets:T.pockets.map(p => ({x:p.x, y:p.y, r:p.r})), mirror:false,
+      obs:T.balls.filter(b => !gone.includes(b)), rr:2*T.R, v0, d1:s.d1, state:s.cst, top, side});
+  }
+  // elle seçilmiş düz atışı motordaki karşılığıyla eşle (pozisyon önerisi için)
+  function manualShot(T) {
+    if (!T || !st.target || st.pocket === null) return null;
+    return HT.findShots(T, {types:{direct:1}}).find(x => x.ball.ref === st.target && x.pocket === st.pocket) || null;
+  }
+  function selectShot(i, noSnap) {
+    const list = bestList, s = list[i]; if (!s) return;
+    if (!noSnap) snapshot();
+    bestList = list; selIdx = i;
+    const ref = s.ball.ref;
+    if (ref !== st.target) { const k = st.obs.indexOf(ref); if (k >= 0) st.obs.splice(k, 1); if (st.target) st.obs.push(st.target); st.target = ref; }
+    st.pocket = s.pocket;
+    sel = s.type === 'direct' ? null : s;
+    update();
+  }
+  const renderBest = () => HT.renderBest($('best'), bestList, selIdx, pocketName, selectShot);
+  const renderAdvice = (T, sh, ok) => HT.renderAdvice($('adv'), T, sh, ok, (top, side, v1) => shotPath(T, sh, top, side, v1));
 
   // ---------- çizim ----------
   function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); }
@@ -349,48 +1146,71 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     ctx.beginPath(); ctx.moveTo(0, H*0.75); ctx.lineTo(W, H*0.75); ctx.stroke();
 
     const choosingPocket = st.cue && st.target && st.pocket === null;
+    const rank = rankTable();
     POCKETS.forEach((p, k) => {
       ctx.fillStyle = '#0a0705'; circle(p.x, p.y, p.r); ctx.fill();
-      if (choosingPocket) {
-        const a = 0.45 + 0.35*Math.sin(pulse + k);
-        ctx.strokeStyle = `rgba(211,168,86,${a})`; ctx.lineWidth = 3; circle(p.x, p.y, p.r + 5); ctx.stroke();
+      if (rank) {
+        const r = rank.list[k];
+        if (r.blocked) {            // yolu bir top kapatıyor: kırmızı kesikli halka
+          ctx.strokeStyle = 'rgba(239,125,96,.6)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); circle(p.x, p.y, p.r + 5); ctx.stroke(); ctx.setLineDash([]);
+        } else if (!r.possible) {   // açısı imkânsız: sönük kesikli halka
+          ctx.strokeStyle = 'rgba(168,151,127,.35)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); circle(p.x, p.y, p.r + 5); ctx.stroke(); ctx.setLineDash([]);
+        } else if (k === rank.best) { // önerilen: parlak yeşil
+          const a = choosingPocket ? 0.7 + 0.3*Math.sin(pulse) : 0.95;
+          ctx.save(); ctx.shadowColor = '#8fd6a8'; ctx.shadowBlur = 14;
+          ctx.strokeStyle = `rgba(143,214,168,${a})`; ctx.lineWidth = 5; circle(p.x, p.y, p.r + 7); ctx.stroke(); ctx.restore();
+        } else if (r.good) {        // uygun
+          ctx.strokeStyle = 'rgba(143,214,168,.5)'; ctx.lineWidth = 2.5; circle(p.x, p.y, p.r + 5); ctx.stroke();
+        } else {                    // mümkün ama zor
+          ctx.strokeStyle = 'rgba(236,197,108,.45)'; ctx.lineWidth = 2; circle(p.x, p.y, p.r + 5); ctx.stroke();
+        }
       }
       if (k === st.pocket) { ctx.strokeStyle = '#d3a856'; ctx.lineWidth = 4; circle(p.x, p.y, p.r - 3); ctx.stroke(); }
     });
 
-    const sol = solve();
+    const sol = sel ? null : solve();
+    if (sel) {
+      const T = engineTable(), r = HT.objReaches(sel, HT.v0());
+      HT.drawShot(ctx, sel, fromCm, T.R, 1);
+      const sp = r.v1 > 1 ? shotPath(T, sel) : null;
+      if (sp) { HT.drawSpin(ctx, sp, fromCm, 1); HT.drawStop(ctx, sp, fromCm, T.R, 1); }
+    }
     if (sol && sol.ang !== undefined) {
-      const {ghost, aimPt, tangent} = sol;
+      const {ghost, aimPt} = sol;
       const ok = sol.cut < 90;
       // hedef → cep
       ctx.setLineDash([]); ctx.lineCap = 'round';
       ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(st.target.x, st.target.y); ctx.lineTo(aimPt.x, aimPt.y); ctx.stroke();
-      ctx.strokeStyle = ok ? '#f0c23a' : '#ef7d60'; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = ok && sol.objBlock === null ? '#f0c23a' : '#ef7d60'; ctx.lineWidth = 2.6; ctx.stroke();
       // beyaz → hayalet
       ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 4.5;
       ctx.beginPath(); ctx.moveTo(st.cue.x, st.cue.y); ctx.lineTo(ghost.x, ghost.y); ctx.stroke();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([9, 7]); ctx.stroke(); ctx.setLineDash([]);
-      // teğet
-      if (tangent && ok) {
-        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 6]);
-        ctx.beginPath(); ctx.moveTo(ghost.x, ghost.y); ctx.lineTo(ghost.x + tangent.x*170, ghost.y + tangent.y*170); ctx.stroke();
-        ctx.setLineDash([]);
-      }
+      ctx.strokeStyle = sol.cueBlock === null ? '#ffffff' : '#ef7d60'; ctx.lineWidth = 2; ctx.setLineDash([9, 7]); ctx.stroke(); ctx.setLineDash([]);
+      // beyazın çarpışma sonrası yolu (efektli, turkuaz)
+      if (ok && sol.cueBlock === null) { const sp = spinPathTable(sol); HT.drawSpin(ctx, sp, p => p, 1); HT.drawStop(ctx, sp, p => p, R, 1); }
       // hayalet top
       ctx.fillStyle = 'rgba(255,255,255,.16)'; circle(ghost.x, ghost.y, R); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]); circle(ghost.x, ghost.y, R); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#fff'; circle(ghost.x, ghost.y, 2); ctx.fill();
     }
 
+    // engel toplar (mavi); yolu kapatan kırmızı halkalı
+    st.obs.forEach((b, i) => {
+      drawBall(b, '#3f6fb5', false);
+      if (sol && sol.ang !== undefined && (i === sol.cueBlock || i === sol.objBlock)) {
+        ctx.strokeStyle = '#ef7d60'; ctx.lineWidth = 3; circle(b.x, b.y, R + 4); ctx.stroke();
+      }
+    });
     if (st.target) drawBall(st.target, '#f0c23a', true);
     if (st.cue) drawBall(st.cue, '#f6f2e7', false);
     if (sol && sol.contact && sol.cut < 90) { ctx.fillStyle = '#ef4b3a'; circle(sol.contact.x, sol.contact.y, 2.4); ctx.fill(); }
 
     // ekran uzayında etiketler (masa dönse de yazı düz kalır)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (sol && sol.ang !== undefined) {
-      const cs = toScreen(st.cue), th = sol.ang*Math.PI/180;
+    const lab = sel ? {ang:selAngle(sel), ghost:fromCm(sel.ghosts[0])} : sol && sol.ang !== undefined ? sol : null;
+    if (lab) {
+      const cs = toScreen(st.cue), th = lab.ang*Math.PI/180, sol = lab;
       ctx.strokeStyle = 'rgba(211,168,86,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(cs.x, cs.y); ctx.lineTo(cs.x + 52, cs.y); ctx.stroke(); ctx.setLineDash([]);
       ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cs.x, cs.y, 32, 0, -th, true); ctx.stroke();
@@ -399,11 +1219,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       label(gs.x, gs.y - 24, 'hayalet', 'rgba(20,15,12,.85)', '#f0e6d3');
     }
     for (const [b, t] of [[st.cue, 'beyaz'], [st.target, 'hedef']]) {
-      if (!b || sol) continue;
+      if (!b || lab) continue;
       const s = toScreen(b); label(s.x, s.y + 24, t, 'rgba(20,15,12,.85)', '#f0e6d3');
     }
   }
 
+  // atışın ekran açısı (0° sağ, saat yönünün tersine)
+  function selAngle(s) {
+    const c = st.cue, a = toScreen(c), b = toScreen(fromCm({x:c.x*CM + s.aim.x*10, y:c.y*CM + s.aim.y*10}));
+    return (Math.atan2(-(b.y - a.y), b.x - a.x)*180/Math.PI + 360)%360;
+  }
+  const shotText = (s, where) => HT.shotText(s, where, fmt);
   function label(x, y, text, bg, fg) {
     ctx.font = '600 13px "Chakra Petch", ui-monospace, monospace';
     const w = ctx.measureText(text).width + 12, h = 20;
@@ -446,15 +1272,46 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       3:'Hedef cebe dokun (masada en yakın cep seçilir).',
       4:'Topları sürükleyerek ince ayar yap. Başka cebe dokunarak cebi değiştir.'
     };
-    $('hint').textContent = hints[step];
+    $('hint').textContent = obsMode ? `Engel modu: boş yere dokun = ekle, topa dokun = sil (${st.obs.length}/${OBS_MAX}).` : hints[step];
     $('back').disabled = history.length === 0;
+    const ob = $('obsBtn'), n = st.obs.length;
+    ob.textContent = obsMode ? `Bitti · ${n} engel` : `Engel ekle · ${n}`;
+    ob.setAttribute('aria-pressed', String(obsMode));
+    $('obsClr').disabled = n === 0;
 
-    const sol = solve(), note = $('note');
+    const note = $('note');
     note.className = 'note';
+    renderBest();
+    const T = engineTable();
+    if (sel) {
+      const r = HT.objReaches(sel, HT.v0()), where = pocketName(sel.pocket);
+      $('ang').textContent = fmt(selAngle(sel)) + '°';
+      $('cut').textContent = fmt(sel.cut) + '°';
+      $('full').textContent = `top kalınlığı %${Math.round(Math.max(0, 1 - Math.sin(sel.cut*Math.PI/180))*100)}`;
+      const g = ghostCm(fromCm(sel.ghosts[0])); $('gpos').textContent = `${Math.round(g.left)} · ${Math.round(g.bottom)}`;
+      $('gsub').textContent = 'soldan · alttan cm';
+      note.className = r.reach ? 'note good' : 'note warn';
+      note.textContent = shotText(sel, where) + (r.reach ? '' : ' Bu güçle hedef cebe ulaşmaz, gücü artır.');
+      if (r.reach && r.v1 > 1) note.textContent += ' ' + HT.spinNote(shotPath(T, sel), fmt);
+      note.textContent += HT.mechNote(sel, fmt);
+      renderAdvice(T, sel, r.reach);
+      render(); return;
+    }
+    const sol = solve();
+    let advShot = null;
     if (!sol) {
       $('ang').textContent = '—'; $('cut').textContent = '—'; $('gpos').textContent = '—';
       $('full').textContent = 'top kalınlığı —'; $('gsub').textContent = 'soldan · alttan (cm)';
       note.textContent = step === 1 ? 'Masada beyaz topun yerine dokun.' : step === 2 ? 'Şimdi hedef topu işaretle.' : 'Son olarak topu sokmak istediğin cebi seç.';
+      const rk = step === 3 ? rankTable() : null;
+      if (rk && rk.best !== null) {
+        const b = rk.list[rk.best];
+        note.className = 'note good';
+        note.textContent = `Önerilen cep: ${pocketName(rk.best)} (kesme ${fmt(b.cut)}°, isabet ~%${Math.round(b.prob*100)}). Yeşil halkalı cebe dokun. Kesikli halkalı ceplere bu açıdan girmez.`;
+      } else if (rk) {
+        note.className = 'note warn';
+        note.textContent = rk.list.some(r => r.blocked) ? 'Bu dizilişte açık bir cep yok: bazı ceplerin yolunu toplar kapatıyor (kırmızı halka), diğerlerine açı yok. Bank ya da kombine atış düşün.' : 'Bu dizilişte hiçbir cebe düz atış yok. Beyazı ya da hedefi sürükleyerek değiştir.';
+      }
     } else if (sol.bad) {
       note.className = 'note bad'; note.textContent = sol.bad;
     } else {
@@ -467,14 +1324,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       $('gsub').textContent = `soldan · alttan cm`;
       const where = pocketName(st.pocket);
       if (sol.cut >= 90) { note.className = 'note bad'; note.textContent = `Bu top ${where} cebe bu açıdan gidemez: beyaz, hedef topun arkasında kalıyor. Başka bir cep seç.`; }
+      else if (sol.cueBlock !== null) { note.className = 'note bad'; note.textContent = `Beyazın yolu kapalı: hayalet topa giderken kırmızı halkalı topa çarpar. Başka bir cep seç ya da efekt/bank düşün.`; }
+      else if (sol.objBlock !== null) { note.className = 'note bad'; note.textContent = `Hedef topun ${where} cebe yolu kapalı: kırmızı halkalı top önünde. Başka bir cep seç.`; }
       else if (sol.cut > 75) { note.className = 'note warn'; note.textContent = `Çok ince kesme (${fmt(sol.cut)}°). Hayalet topu tam tutturmak zor, ${where} cep için riskli.`; }
       else if (sol.sideDev !== null && sol.sideDev > 55) { note.className = 'note warn'; note.textContent = `Hedef top ${where} cebe çok yatık geliyor (${Math.round(sol.sideDev)}°). Yan cepler dar açıda topu kabul etmez.`; }
       else {
         note.className = 'note good';
         const kind = sol.cut < 8 ? 'Neredeyse düz atış' : sol.cut < 22 ? 'Kalın kesme' : sol.cut < 38 ? 'Yarım top civarı' : 'İnce kesme';
-        note.textContent = `${kind}: beyazı ${fmt(sol.ang)}° yönünde hayalet topun merkezine gönder. Beyaz ${Math.round(sol.cg*CM)} cm, hedef ${where} cebe ${Math.round(sol.tp*CM)} cm yol alır. Kesikli soluk çizgi, efektsiz beyazın çarpışmadan sonra kayacağı yön.`;
+        note.textContent = `${kind}: beyazı ${fmt(sol.ang)}° yönünde hayalet topun merkezine gönder. Beyaz ${Math.round(sol.cg*CM)} cm, hedef ${where} cebe ${Math.round(sol.tp*CM)} cm yol alır.`;
       }
+      const v1 = HT.speedAfter(HT.v0(), sol.cg*CM), reach = HT.travel(v1*Math.cos(sol.cut*Math.PI/180)*(1 + HT.PH.ebb)/2) >= sol.tp*CM;
+      if (sol.cut < 90 && sol.cueBlock === null && sol.objBlock === null && !reach) {
+        note.className = 'note warn'; note.textContent += ' Bu güçle hedef cebe ulaşmaz, gücü artır.';
+      }
+      const sp = sol.cueBlock === null && v1 > 1 ? spinPathTable(sol) : null, extra = HT.spinNote(sp, fmt);
+      if (extra) {
+        note.textContent += ' ' + extra;
+        if (sp.scratch !== null && note.className === 'note good') note.className = 'note warn';
+      }
+      if (sol.cut < 90 && sol.cueBlock === null) note.textContent += HT.mechNote({throwDeg:sol.throwDeg, d1:sol.cg*CM}, fmt);
+      if (reach && sol.cut < 90 && sol.cueBlock === null && sol.objBlock === null) advShot = manualShot(T);
     }
+    renderAdvice(T, advShot, !!advShot);
     render();
     if (step === 3 && !raf) animatePockets();
   }
@@ -483,7 +1354,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   let drag = null;
   const tol = () => R + 22/S;          // parmak toleransı: ~22 ekran pikseli
 
-  function snapshot() { history.push(JSON.stringify(st)); if (history.length > 50) history.shift(); }
+  function snapshot() { history.push(JSON.stringify(st)); if (history.length > 50) history.shift(); sel = null; bestList = []; selIdx = -1; }
 
   function nonOverlapping(p, other) {
     if (!other) return p;
@@ -499,19 +1370,37 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     return {k:best, d:bd};
   }
 
+  const allBalls = skip => [st.cue, st.target, ...st.obs].filter(b => b && b !== skip);
+  // yeni topu diğerlerinin üstüne binmeyecek yere it
+  function freeSpot(p, skip) {
+    for (let n = 0; n < 4; n++) {
+      let moved = false;
+      for (const o of allBalls(skip)) { const q = nonOverlapping(p, o); if (q !== p) { p = q; moved = true; } }
+      if (!moved) return p;
+    }
+    return allBalls(skip).every(o => dist(p, o) >= 2*R) ? p : null;
+  }
+
   cv.addEventListener('pointerdown', e => {
     if (drag) return;
     const r = cv.getBoundingClientRect(), p = toWorld(e.clientX - r.left, e.clientY - r.top);
     // önce mevcut topları sürükleme
-    const cands = [['cue', st.cue], ['target', st.target]].filter(([, b]) => b && dist(b, p) < tol())
+    const cands = [['cue', st.cue], ['target', st.target], ...st.obs.map((b, i) => ['obs', b, i])]
+      .filter(([, b]) => b && dist(b, p) < tol())
       .sort((a, b) => dist(a[1], p) - dist(b[1], p));
     if (cands.length) {
+      const [key, , idx] = cands[0];
+      if (obsMode && key === 'obs') { snapshot(); st.obs.splice(idx, 1); update(); e.preventDefault(); return; }
       snapshot();
-      drag = {id:e.pointerId, key:cands[0][0], last:p};
+      drag = {id:e.pointerId, key, idx, last:p};
       cv.setPointerCapture(e.pointerId); e.preventDefault(); return;
     }
-    if (!st.cue) { snapshot(); st.cue = nonOverlapping(clampBall(p), st.target); }
-    else if (!st.target) { snapshot(); st.target = nonOverlapping(clampBall(p), st.cue); }
+    if (obsMode) {
+      const q = st.obs.length < OBS_MAX ? freeSpot(clampBall(p)) : null;
+      if (q) { snapshot(); st.obs.push(q); }
+    }
+    else if (!st.cue) { const q = freeSpot(clampBall(p)); if (q) { snapshot(); st.cue = q; } }
+    else if (!st.target) { const q = freeSpot(clampBall(p)); if (q) { snapshot(); st.target = q; } }
     else {
       const np = nearestPocket(p);
       if (st.pocket === null || np.d < 140) { if (np.k !== st.pocket) { snapshot(); st.pocket = np.k; } }
@@ -523,11 +1412,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   cv.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
     const r = cv.getBoundingClientRect(), p = toWorld(e.clientX - r.left, e.clientY - r.top);
-    const b = st[drag.key], other = drag.key === 'cue' ? st.target : st.cue;
+    const b = drag.key === 'obs' ? st.obs[drag.idx] : st[drag.key];
     // göreli taşıma: parmak topu kapatmasın diye top parmakla aynı miktarda kayar
     const next = clampBall({x:b.x + (p.x - drag.last.x), y:b.y + (p.y - drag.last.y)});
     drag.last = p;
-    if (!other || dist(next, other) >= 2*R + 0.5) { st[drag.key] = next; update(); }
+    if (allBalls(b).every(o => dist(next, o) >= 2*R + 0.5)) {
+      if (drag.key === 'obs') st.obs[drag.idx] = next; else st[drag.key] = next;
+      update();
+    }
     e.preventDefault();
   });
 
@@ -539,15 +1431,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   cv.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
   document.addEventListener('gesturestart', e => e.preventDefault());
 
-  $('reset').addEventListener('click', () => { snapshot(); st.cue = null; st.target = null; st.pocket = null; update(); });
+  $('reset').addEventListener('click', () => { snapshot(); st.cue = null; st.target = null; st.pocket = null; st.obs = []; obsMode = false; update(); });
   $('back').addEventListener('click', () => {
     if (!history.length) return;
-    Object.assign(st, JSON.parse(history.pop())); update();
+    Object.assign(st, {obs:[]}, JSON.parse(history.pop())); update();
   });
+  $('obsBtn').addEventListener('click', () => { obsMode = !obsMode; update(); });
+  $('bestBtn').addEventListener('click', () => {
+    const T = engineTable(), note = $('note');
+    if (!T || !T.balls.length) { note.className = 'note warn'; note.textContent = 'Önce beyaz topu, sonra masadaki diğer topları (hedef ya da "Engel ekle") yerleştir.'; return; }
+    const list = HT.findShots(T).slice(0, 3);
+    if (!list.length) { note.className = 'note warn'; note.textContent = 'Bu dizilişte düz, bant, kaçamak ya da kombine hiçbir atış bulunamadı.'; return; }
+    obsMode = false; snapshot(); bestList = list; selectShot(0, true);
+  });
+  $('obsClr').addEventListener('click', () => { if (!st.obs.length) return; snapshot(); st.obs = []; update(); });
 
   new ResizeObserver(layout).observe(stage);
   window.addEventListener('orientationchange', () => setTimeout(layout, 200));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  HT.onChange(() => update());
   layout(); ready = true; update();
 })();
 
@@ -559,7 +1461,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   const cv = $('pcv'), ctx = cv.getContext('2d'), stage = $('pstage');
   const SIZES = {'9':[254,127], '8':[224,112], '7':[198,99]};
   const BR = 5.715/2;                                  // top yarıçapı (cm)
-  const P = {img:null, iw:0, ih:0, corners:[], swap:false, cue:null, target:null, pocket:null};
+  const P = {img:null, iw:0, ih:0, corners:[], swap:false, cue:null, target:null, pocket:null, obs:[]};
+  let obsMode = false;
+  const OBS_MAX = 15;
   const view = {s:1, tx:0, ty:0, min:0.05};
   let cw = 0, ch = 0, dpr = 1, geo = null, sizeKey = '9', showMap = true, pulse = 0, raf = null;
   const hist = [];
@@ -641,22 +1545,296 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     let ux = a.x - t.x, uy = a.y - t.y; const tp = Math.hypot(ux, uy);
     if (tp < 0.5) { out.bad = 'Hedef top cebin ağzında görünüyor.'; return out; }
     ux /= tp; uy /= tp;
-    const g = {x:t.x - 2*BR*ux, y:t.y - 2*BR*uy};
+    const mir = planeCross(c) < 0;
+    const nn = HT.aimThrough(c, t, {x:ux, y:uy}, BR, {v0:HT.v0(), top:HT.spin.top, side:HT.spin.side*(mir ? -1 : 1)});
+    out.throwDeg = Math.atan2(ux*nn.y - uy*nn.x, ux*nn.x + uy*nn.y)*180/Math.PI;
+    const g = {x:t.x - 2*BR*nn.x, y:t.y - 2*BR*nn.y};
     let dx = g.x - c.x, dy = g.y - c.y; const cg = Math.hypot(dx, dy);
     if (cg < 0.3) { out.bad = 'Beyaz top hayalet topun tam üstünde.'; return out; }
     dx /= cg; dy /= cg;
-    const cut = Math.acos(Math.max(-1, Math.min(1, dx*ux + dy*uy)))*180/Math.PI;
+    const cut = Math.acos(Math.max(-1, Math.min(1, dx*nn.x + dy*nn.y)))*180/Math.PI;
+    const obsT = P.obs.map(o => apply(Hi, o));
+    out.cueBlock = HT.segBlock(c, g, obsT, 2*BR*0.98); out.objBlock = HT.segBlock(t, a, obsT, 2*BR*0.98);
     // Açı: masanın uzun kenarına (X eksenine) göre, fotoğrafta saat yönünün tersine pozitif
     const o = apply(H, c), ex = apply(H, {x:c.x + 10, y:c.y}), ey = apply(H, {x:c.x, y:c.y + 10});
     const cross = (ex.x - o.x)*(ey.y - o.y) - (ex.y - o.y)*(ey.x - o.x);
     let ang = Math.atan2(dy, dx)*180/Math.PI; if (cross > 0) ang = -ang;
     ang = (ang + 360)%360;
-    let tx = dx - (dx*ux + dy*uy)*ux, ty = dy - (dx*ux + dy*uy)*uy; const tl = Math.hypot(tx, ty);
-    Object.assign(out, {g, ux, uy, tp, cg, cut, ang,
+    let tx = dx - (dx*nn.x + dy*nn.y)*nn.x, ty = dy - (dx*nn.x + dy*nn.y)*nn.y; const tl = Math.hypot(tx, ty);
+    Object.assign(out, {g, ux, uy, tp, cg, cut, ang, dir:{x:dx, y:dy}, u:nn, mirror:cross < 0,
       tangent: tl > 0.02 ? {x:tx/tl, y:ty/tl} : null,
       sideDev: a.side ? Math.acos(Math.min(1, Math.abs(uy)))*180/Math.PI : null,
-      contact: {x:t.x - BR*ux, y:t.y - BR*uy}});
+      contact: {x:t.x - BR*nn.x, y:t.y - BR*nn.y}});
     return out;
+  }
+
+  // ---------- efekt yolu ve cep önerisi (cm düzleminde) ----------
+  function rankPhoto() {
+    if (!geo || !P.cue || !P.target) return null;
+    const c = apply(geo.Hi, P.cue), t = apply(geo.Hi, P.target);
+    const rk = HT.rankPockets(geo.pockets.map(p => ({aim:p, side:p.side, sideAxis:'y'})), c, t, 2*BR, 1, P.obs.map(o => apply(geo.Hi, o)));
+    return HT.rankByEngine(rk, enginePhoto(), P.target);
+  }
+  function spinPathPhoto(sol) {
+    if (!sol || !sol.g || sol.cut >= 88) return null;
+    return HT.spinPath({G:sol.g, d:sol.dir, u:sol.u, bounds:{x0:BR, y0:BR, x1:geo.L - BR, y1:geo.Wd - BR},
+      scale:1, pockets:geo.pockets.map(p => ({x:p.x, y:p.y, r:p.side ? 5.5 : 6})), mirror:sol.mirror,
+      obs:P.obs.map(o => apply(geo.Hi, o)), rr:2*BR, v0:HT.v0(), d1:sol.cg});
+  }
+
+  // ---------- atış motoru bağlantısı (cm düzlemi) ----------
+  let sel = null, bestList = [], selIdx = -1, autoInfo = '';
+  function enginePhoto() {
+    if (!geo || !P.cue) return null;
+    const m = p => apply(geo.Hi, p);
+    return {Lx:geo.L, Ly:geo.Wd, R:BR, cue:m(P.cue), mirror:planeCross(m(P.cue)) < 0,
+      balls:[P.target, ...P.obs].filter(Boolean).map(b => ({...m(b), ref:b})),
+      pockets:geo.pockets.map(p => ({aim:{x:p.x, y:p.y}, side:p.side, axis:'y', r:p.side ? 5.5 : 6, x:p.x, y:p.y}))};
+  }
+  // masa düzleminin fotoğrafa yansıması ayna mı? (açının işareti ve yan efekt yönü için)
+  function planeCross(c) {
+    const o = apply(geo.H, c), ex = apply(geo.H, {x:c.x + 10, y:c.y}), ey = apply(geo.H, {x:c.x, y:c.y + 10});
+    return (ex.x - o.x)*(ey.y - o.y) - (ex.y - o.y)*(ey.x - o.x);
+  }
+  function dirAngle(c, d) { let a = Math.atan2(d.y, d.x)*180/Math.PI; if (planeCross(c) > 0) a = -a; return (a + 360)%360; }
+  function shotPath(T, s, top, side, v0 = HT.v0()) {
+    const gone = [s.ball, s.first];
+    return HT.spinPath({G:s.contact.G, d:s.contact.d, u:s.contact.u, bounds:{x0:BR, y0:BR, x1:T.Lx - BR, y1:T.Ly - BR}, scale:1,
+      pockets:T.pockets.map(p => ({x:p.x, y:p.y, r:p.r})), mirror:T.mirror,
+      obs:T.balls.filter(b => !gone.includes(b)), rr:2*BR, v0, d1:s.d1, state:s.cst, top, side});
+  }
+  function manualShot(T) {
+    if (!T || !P.target || P.pocket === null) return null;
+    return HT.findShots(T, {types:{direct:1}}).find(x => x.ball.ref === P.target && x.pocket === P.pocket) || null;
+  }
+  function selectShot(i, noSnap) {
+    const list = bestList, s = list[i]; if (!s) return;
+    const info = autoInfo;
+    if (!noSnap) snapshot();
+    bestList = list; selIdx = i; if (noSnap) autoInfo = info;
+    const ref = s.ball.ref;
+    if (ref !== P.target) { const k = P.obs.indexOf(ref); if (k >= 0) P.obs.splice(k, 1); if (P.target) P.obs.push(P.target); P.target = ref; }
+    P.pocket = s.pocket;
+    sel = s.type === 'direct' ? null : s;
+    update();
+  }
+  function findBest() {
+    const T = enginePhoto();
+    if (!T || !T.balls.length) return 0;
+    const list = HT.findShots(T).slice(0, 3);
+    if (!list.length) return -1;
+    bestList = list; selectShot(0, true); return list.length;
+  }
+  const renderBest = () => HT.renderBest($('pbest'), bestList, selIdx, pocketName, selectShot);
+  const renderAdvice = (T, sh, ok) => HT.renderAdvice($('padv'), T, sh, ok, (top, side, v1) => shotPath(T, sh, top, side, v1));
+
+
+  // ---------- otomatik tespit: masa köşeleri + toplar ----------
+  // 1) Çuha rengi görüntünün ortasından alınır, çuhaya benzeyen bağlı bölgenin dış sınırı bulunur.
+  // 2) Sınırın dışbükey zarfı, köşeleri cep ağızlarından bağımsız bulmak için kenarlar uzatılarak dörtgene indirgenir.
+  //    Bu dörtgen bant üstündeki çuhayı da kapsar; oyun alanı için bant genişliği kadar içeri alınır.
+  // 3) Oyun alanı kuşbakışına çevrilir (4 px/cm); çuhadan farklı renkteki top büyüklüğündeki yuvarlak lekeler top sayılır.
+  const CUSHION = 5;                                   // cm: üstten görünen bant çuhası genişliği
+  let imgData = null, autoMsg = '';
+  const median = arr => { if (!arr.length) return 0; const a = Float32Array.from(arr).sort(); return a[a.length >> 1]; };
+
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const cr = (o, a, b) => (a.x - o.x)*(b.y - o.y) - (a.y - o.y)*(b.x - o.x);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    up.pop(); lo.pop(); return lo.concat(up);
+  }
+  // a→b ve c→d doğrularının kesişimi: a + t(b−a) = c + u(d−c)
+  function lineX(a, b, c, d) {
+    const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y, den = rx*sy - ry*sx;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c.x - a.x)*sy - (c.y - a.y)*sx)/den, u = ((c.x - a.x)*ry - (c.y - a.y)*rx)/den;
+    return {x:a.x + t*rx, y:a.y + t*ry, t, u};
+  }
+  // Dışbükey çokgeni, her adımda en az alan ekleyen kenarı komşularını uzatarak silip dörtgene indir
+  function toQuad(poly) {
+    const p = poly.slice();
+    while (p.length > 4) {
+      let best = null;
+      for (let i = 0; i < p.length; i++) {
+        const n = p.length, a = p[(i - 1 + n)%n], b = p[i], c = p[(i + 1)%n], d = p[(i + 2)%n];
+        const X = lineX(a, b, c, d);
+        if (!X || X.t <= 1 || X.u >= 0) continue;
+        const area = Math.abs((c.x - b.x)*(X.y - b.y) - (c.y - b.y)*(X.x - b.x))/2;
+        if (!best || area < best.area) best = {i, area, X};
+      }
+      if (!best) return null;
+      p[best.i] = {x:best.X.x, y:best.X.y};
+      p.splice((best.i + 1)%p.length, 1);
+    }
+    return p.length === 4 ? p : null;
+  }
+
+  function autoCorners() {
+    const k = Math.min(1, 480/Math.max(P.iw, P.ih)), sw = Math.round(P.iw*k), sh = Math.round(P.ih*k);
+    const cvs = document.createElement('canvas'); cvs.width = sw; cvs.height = sh;
+    const cx = cvs.getContext('2d', {willReadFrequently:true}); cx.drawImage(P.img, 0, 0, sw, sh);
+    const d = cx.getImageData(0, 0, sw, sh).data;
+    const R0 = [], G0 = [], L0 = [];
+    for (let y = Math.round(sh*0.3); y < sh*0.7; y += 2) for (let x = Math.round(sw*0.3); x < sw*0.7; x += 2) {
+      const i = (y*sw + x)*4, s = d[i] + d[i + 1] + d[i + 2] + 1; R0.push(d[i]/s); G0.push(d[i + 1]/s); L0.push(s/3);
+    }
+    const r0 = median(R0), g0 = median(G0), l0 = median(L0);
+    const T = Math.min(0.1, Math.max(0.05, 4*median(R0.map((r, i) => Math.abs(r - r0) + Math.abs(G0[i] - g0)))));
+    const m = new Uint8Array(sw*sh);
+    for (let i = 0, j = 0; j < m.length; i += 4, j++) {
+      const s = d[i] + d[i + 1] + d[i + 2] + 1, l = s/3;
+      m[j] = Math.abs(d[i]/s - r0) + Math.abs(d[i + 1]/s - g0) < T && l > l0*0.3 && l < l0*2.5 ? 1 : 0;
+    }
+    const e = new Uint8Array(sw*sh);                   // 3×3 aşındırma: ince köprüleri kopar
+    for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+      const j = y*sw + x;
+      e[j] = m[j] & m[j - 1] & m[j + 1] & m[j - sw] & m[j + sw] & m[j - sw - 1] & m[j - sw + 1] & m[j + sw - 1] & m[j + sw + 1];
+    }
+    let seed = -1, bd = Infinity;
+    for (let y = Math.round(sh*0.25); y < sh*0.75; y += 2) for (let x = Math.round(sw*0.25); x < sw*0.75; x += 2) {
+      const j = y*sw + x; if (!e[j]) continue;
+      const q = (x - sw/2)**2 + (y - sh/2)**2; if (q < bd) { bd = q; seed = j; }
+    }
+    if (seed < 0) return null;
+    const comp = new Uint8Array(sw*sh), Q = new Int32Array(sw*sh); let qh = 0, qt = 0, cnt = 0;
+    Q[qt++] = seed; comp[seed] = 1;
+    while (qh < qt) {
+      const j = Q[qh++], x = j%sw; cnt++;
+      if (j >= sw && e[j - sw] && !comp[j - sw]) { comp[j - sw] = 1; Q[qt++] = j - sw; }
+      if (j + sw < e.length && e[j + sw] && !comp[j + sw]) { comp[j + sw] = 1; Q[qt++] = j + sw; }
+      if (x > 0 && e[j - 1] && !comp[j - 1]) { comp[j - 1] = 1; Q[qt++] = j - 1; }
+      if (x < sw - 1 && e[j + 1] && !comp[j + 1]) { comp[j + 1] = 1; Q[qt++] = j + 1; }
+    }
+    if (cnt < sw*sh*0.08) return null;
+    const pts = [];
+    for (let y = 0; y < sh; y++) {
+      let a = -1, b = -1;
+      for (let x = 0; x < sw; x++) if (comp[y*sw + x]) { if (a < 0) a = x; b = x; }
+      if (a >= 0) { pts.push({x:a, y}); if (b !== a) pts.push({x:b, y}); }
+    }
+    const hp = hull(pts); if (hp.length < 4) return null;
+    const quad = toQuad(hp); if (!quad) return null;
+    const q = orderQuad(quad.map(p => ({x:p.x/k, y:p.y/k})));
+    if (!convex(q)) return null;
+    const ar = Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1)%4]; return s + p.x*n.y - n.x*p.y; }, 0))/2;
+    if (ar < P.iw*P.ih*0.08 || q.some(p => p.x < -P.iw*0.15 || p.y < -P.ih*0.15 || p.x > P.iw*1.15 || p.y > P.ih*1.15)) return null;
+    // Uzun kenar: orta cepler uzun kenarların ortasındadır. Kenar ortalarındaki siyah oranına bakılır;
+    // belirsizse (cep görünmüyorsa) fotoğraftaki uzunluk kullanılır. Yatık çekimde kısa kenar uzun görünebilir.
+    const lenLong = (qq) => dist(qq[0], qq[1]) + dist(qq[2], qq[3]) >= dist(qq[1], qq[2]) + dist(qq[3], qq[0]);
+    const dark = (A, B) => {
+      const mx = (A.x + B.x)/2*k, my = (A.y + B.y)/2*k, r = Math.max(3, dist(A, B)*k*0.045);
+      let n = 0, t = 0;
+      for (let y = Math.round(my - r); y <= my + r; y++) for (let x = Math.round(mx - r); x <= mx + r; x++) {
+        if (x < 0 || y < 0 || x >= sw || y >= sh || (x - mx)**2 + (y - my)**2 > r*r) continue;
+        const i = (y*sw + x)*4; t++; if ((d[i] + d[i + 1] + d[i + 2])/3 < l0*0.35) n++;
+      }
+      return t ? n/t : 0;
+    };
+    const d02 = dark(q[0], q[1]) + dark(q[2], q[3]), d13 = dark(q[1], q[2]) + dark(q[3], q[0]);
+    const longFirst = Math.abs(d02 - d13) > 0.15 ? d02 > d13 : lenLong(q);
+    const [L, Wd] = SIZES[sizeKey], Lo = L + 2*CUSHION, Wo = Wd + 2*CUSHION;
+    const T4 = longFirst ? [{x:0, y:0}, {x:Lo, y:0}, {x:Lo, y:Wo}, {x:0, y:Wo}] : [{x:0, y:0}, {x:0, y:Wo}, {x:Lo, y:Wo}, {x:Lo, y:0}];
+    const Hh = homography(T4, q); if (!Hh) return null;
+    const corners = T4.map(p => apply(Hh, {x:p.x === 0 ? CUSHION : p.x - CUSHION, y:p.y === 0 ? CUSHION : p.y - CUSHION}));
+    return {corners, swap:longFirst !== lenLong(orderQuad(corners))};
+  }
+
+  function autoBalls(S = 4) {                         // S: kuşbakışı çözünürlüğü (px/cm); canlı modda 3
+    if (!geo || !imgData) return [];
+    const {H, L, Wd, pockets} = geo, w = Math.round(L*S), h = Math.round(Wd*S);
+    const src = imgData.data, iw = imgData.width, ih = imgData.height;
+    const rgb = new Uint8Array(w*h*3), inb = new Uint8Array(w*h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = apply(H, {x:(x + 0.5)/S, y:(y + 0.5)/S}), px = Math.round(p.x), py = Math.round(p.y);
+      if (!(px >= 0 && py >= 0 && px < iw && py < ih)) continue;
+      const i = (py*iw + px)*4, j = y*w + x; rgb[j*3] = src[i]; rgb[j*3 + 1] = src[i + 1]; rgb[j*3 + 2] = src[i + 2]; inb[j] = 1;
+    }
+    const R0 = [], G0 = [], L0 = [];
+    for (let j = 0; j < w*h; j += 7) if (inb[j]) { const s = rgb[j*3] + rgb[j*3 + 1] + rgb[j*3 + 2] + 1; R0.push(rgb[j*3]/s); G0.push(rgb[j*3 + 1]/s); L0.push(s/3); }
+    if (R0.length < 200) return [];
+    const r0 = median(R0), g0 = median(G0), l0 = median(L0);
+    const D = new Float32Array(w*h);
+    for (let j = 0; j < w*h; j++) {
+      if (!inb[j]) continue;
+      const s = rgb[j*3] + rgb[j*3 + 1] + rgb[j*3 + 2] + 1;
+      D[j] = 3*(Math.abs(rgb[j*3]/s - r0) + Math.abs(rgb[j*3 + 1]/s - g0)) + 0.35*Math.abs(Math.log((s/3 + 8)/(l0 + 8)));
+    }
+    const smp = []; for (let j = 0; j < w*h; j += 7) if (inb[j]) smp.push(D[j]);
+    const md = median(smp), mad = median(smp.map(v => Math.abs(v - md))), T = Math.max(0.3, md + 6*mad);
+    const isM = (x, y) => x >= 0 && y >= 0 && x < w && y < h && D[y*w + x] > T;
+    const I = new Uint32Array((w + 1)*(h + 1));
+    for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += D[y*w + x] > T ? 1 : 0; I[(y + 1)*(w + 1) + x + 1] = I[y*(w + 1) + x + 1] + row; } }
+    const box = (x0, y0, x1, y1) => I[y1*(w + 1) + x1] - I[y0*(w + 1) + x1] - I[y1*(w + 1) + x0] + I[y0*(w + 1) + x0];
+    const rp = BR*S, a = Math.round(rp*0.68), area = (2*a + 1)**2, edge = Math.max(a + 1, Math.round(1.5*S));
+    const cands = [];
+    for (let y = edge; y < h - edge; y++) for (let x = edge; x < w - edge; x++) {
+      const sc = box(x - a, y - a, x + a + 1, y + a + 1)/area;
+      if (sc >= 0.62) cands.push({x, y, sc});
+    }
+    cands.sort((p, q) => q.sc - p.sc);
+    const found = [];
+    for (const c of cands) {
+      if (found.length >= 16) break;
+      if (found.some(o => Math.hypot(o.x - c.x, o.y - c.y) < 1.5*rp)) continue;
+      if (pockets.some(p => Math.hypot(p.x - c.x/S, p.y - c.y/S) < 5)) continue;
+      let ring = 0;                                    // büyük bir lekenin (el, isteka) içi mi?
+      for (let k = 0; k < 16; k++) { const t = k/16*Math.PI*2; if (isM(Math.round(c.x + Math.cos(t)*rp*1.7), Math.round(c.y + Math.sin(t)*rp*1.7))) ring++; }
+      if (ring > 11) continue;
+      let inner = 0;                                   // yuvarlaklık: 0,8 yarıçaplı halkanın neredeyse tamamı dolu olmalı (ıstaka gibi ince lekeler elenir)
+      for (let k = 0; k < 16; k++) { const t = k/16*Math.PI*2; if (isM(Math.round(c.x + Math.cos(t)*rp*0.8), Math.round(c.y + Math.sin(t)*rp*0.8))) inner++; }
+      if (inner < 13) continue;
+      found.push(c);
+    }
+    const r = Math.ceil(rp);
+    return found.map(o => {
+      let sx = 0, sy = 0, n = 0, R = 0, G = 0, B = 0, m = 0;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const x = o.x + dx, y = o.y + dy, d2 = dx*dx + dy*dy;
+        if (!isM(x, y)) continue;
+        if (d2 <= rp*rp*0.9) { sx += x; sy += y; n++; }
+        if (d2 <= rp*rp*0.36) { const j = (y*w + x)*3; R += rgb[j]; G += rgb[j + 1]; B += rgb[j + 2]; m++; }
+      }
+      m = m || 1; R /= m; G /= m; B /= m;
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      return {p:{x:((n ? sx/n : o.x) + 0.5)/S, y:((n ? sy/n : o.y) + 0.5)/S}, white:(R + G + B)/765 - 1.5*(mx ? (mx - mn)/mx : 1)};
+    });
+  }
+
+  // Bulunan topları yerleştir: en beyazı beyaz top, kalanlar engel. Hedefi kullanıcı dokunarak seçer.
+  function placeBalls(balls) {
+    P.cue = P.target = null; P.pocket = null; P.obs = [];
+    if (!balls.length) return 0;
+    let ci = 0; balls.forEach((b, i) => { if (b.white > balls[ci].white) ci = i; });
+    balls.forEach((b, i) => { const ip = apply(geo.H, b.p); if (i === ci) P.cue = ip; else if (P.obs.length < OBS_MAX) P.obs.push(ip); });
+    return balls.length;
+  }
+
+  function runAuto(full) {
+    if (!P.img) return;
+    snapshot(); obsMode = false;
+    if (full || !geo) {
+      const cs = autoCorners();
+      if (cs) { P.corners = cs.corners; P.swap = cs.swap; buildGeo(); }
+      if (!geo) {
+        P.corners = []; P.cue = P.target = null; P.pocket = null; P.obs = []; geo = null;
+        autoMsg = 'Masa kenarı otomatik bulunamadı. Yeşil çuhanın 4 köşesine dokun; köşeler tamamlanınca toplar yine otomatik aranır.';
+        update(); return;
+      }
+    }
+    const n = placeBalls(autoBalls());
+    autoMsg = n ? `Otomatik: ${n} top bulundu, en beyazı beyaz top sayıldı. Sokmak istediğin topa dokun. Yanlış yerleşen işareti sürükle; eksik/fazla top için "Engel ekle".`
+                : 'Masa bulundu ama top bulunamadı. Beyaz topun ortasına dokun.';
+    if (n > 1) {
+      autoInfo = `${n} top bulundu; en kolay atış seçildi (başka topa dokunarak değiştir).`;
+      const r = findBest();
+      if (r > 0) return;
+      autoInfo = '';
+      if (r < 0) autoMsg = `Otomatik: ${n} top bulundu ama düz, bant, kaçamak ya da kombine net bir atış yok (toplar kümelenmiş olabilir). Hedef topa dokunarak elle seçebilirsin.`;
+    }
+    update();
   }
 
   // ---------- görünüm ----------
@@ -729,19 +1907,30 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     if (!P.img) return;
     ctx.setTransform(dpr*view.s, 0, 0, dpr*view.s, dpr*view.tx, dpr*view.ty);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(P.img, 0, 0);
+    ctx.drawImage(live ? live.video : P.img, 0, 0, P.iw, P.ih);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const sol = solve();
+    const sol = sel ? null : solve();
     if (geo) {
       ctx.strokeStyle = 'rgba(211,168,86,.85)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
       path(geo.q.map(I2S), true); ctx.stroke(); ctx.setLineDash([]);
       const choosing = P.cue && P.target && P.pocket === null;
+      const rank = rankPhoto();
       geo.pockets.forEach((p, k) => {
-        const s = T2S(p);
-        if (choosing) { ctx.strokeStyle = `rgba(211,168,86,${0.5 + 0.4*Math.sin(pulse + k)})`; ctx.lineWidth = 3; path(screenCircle(s, 16), true); ctx.stroke(); }
-        if (k === P.pocket) { ring(screenCircle(s, 14), '#d3a856', 3.5); }
-        ctx.fillStyle = '#d3a856'; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI*2); ctx.fill();
+        const s = T2S(p), r = rank ? rank.list[k] : null;
+        if (r) {
+          if (r.blocked) ring(screenCircle(s, 15), 'rgba(239,125,96,.75)', 1.8, [3, 4]);
+          else if (!r.possible) ring(screenCircle(s, 15), 'rgba(168,151,127,.45)', 1.5, [3, 4]);
+          else if (k === rank.best) {
+            const a = choosing ? 0.7 + 0.3*Math.sin(pulse) : 1;
+            ctx.save(); ctx.shadowColor = '#8fd6a8'; ctx.shadowBlur = 12;
+            ring(screenCircle(s, 19), `rgba(143,214,168,${a})`, 4); ctx.restore();
+          }
+          else if (r.good) ring(screenCircle(s, 16), 'rgba(143,214,168,.6)', 2.2);
+          else ring(screenCircle(s, 16), 'rgba(236,197,108,.55)', 1.8);
+        }
+        if (k === P.pocket) { ring(screenCircle(s, 12), '#d3a856', 3.5); }
+        ctx.fillStyle = r && !r.possible ? 'rgba(211,168,86,.35)' : '#d3a856'; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI*2); ctx.fill();
       });
     }
     P.corners.forEach((c, i) => {
@@ -751,9 +1940,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 
     if (sol && sol.g) {
       const ok = sol.cut < 90;
-      line(I2S(P.target), T2S(sol.a), ok ? '#f0c23a' : '#ef7d60', 2.4);
-      line(I2S(P.cue), T2S(sol.g), '#ffffff', 2, [9, 7]);
-      if (sol.tangent && ok) line(T2S(sol.g), T2S({x:sol.g.x + sol.tangent.x*45, y:sol.g.y + sol.tangent.y*45}), 'rgba(255,255,255,.5)', 1.4, [3, 6]);
+      line(I2S(P.target), T2S(sol.a), ok && sol.objBlock === null ? '#f0c23a' : '#ef7d60', 2.4);
+      line(I2S(P.cue), T2S(sol.g), sol.cueBlock === null ? '#ffffff' : '#ef7d60', 2, [9, 7]);
+      if (ok && sol.cueBlock === null) { const sp = spinPathPhoto(sol); HT.drawSpin(ctx, sp, T2S, 1); HT.drawStop(ctx, sp, T2S, BR, 1); }
       const gp = tableCircle(sol.g, BR);
       ctx.fillStyle = 'rgba(255,255,255,.18)'; path(gp, true); ctx.fill();
       ring(gp, '#ffffff', 1.8, [4, 3]);
@@ -771,32 +1960,61 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       pill(c0.x - (tip.x - c0.x)*0.7, c0.y - (tip.y - c0.y)*0.7 - 4, fmt(sol.ang) + '°', '#d3a856', '#1b1511');
     }
 
+    if (sel && geo) {
+      const T = enginePhoto(), r = HT.objReaches(sel, HT.v0());
+      HT.drawShot(ctx, sel, T2S, BR, 1);
+      const sp = r.v1 > 1 ? shotPath(T, sel) : null;
+      if (sp) { HT.drawSpin(ctx, sp, T2S, 1); HT.drawStop(ctx, sp, T2S, BR, 1); }
+      // 0° referans oku ve açı etiketi
+      const c0 = I2S(P.cue), r0 = T2S({x:T.cue.x + 18, y:T.cue.y});
+      const L0 = Math.hypot(r0.x - c0.x, r0.y - c0.y) || 1, k = 46/L0, tip = {x:c0.x + (r0.x - c0.x)*k, y:c0.y + (r0.y - c0.y)*k};
+      line(c0, tip, '#f0c23a', 2);
+      const ah = Math.atan2(tip.y - c0.y, tip.x - c0.x);
+      ctx.fillStyle = '#f0c23a'; ctx.beginPath(); ctx.moveTo(tip.x, tip.y);
+      ctx.lineTo(tip.x - 9*Math.cos(ah - 0.4), tip.y - 9*Math.sin(ah - 0.4)); ctx.lineTo(tip.x - 9*Math.cos(ah + 0.4), tip.y - 9*Math.sin(ah + 0.4)); ctx.fill();
+      const gs = T2S(sel.ghosts[0]);
+      pill(gs.x, gs.y - 24, 'hayalet', 'rgba(20,15,12,.85)', '#f0e6d3');
+      pill(c0.x - (tip.x - c0.x)*0.7, c0.y - (tip.y - c0.y)*0.7 - 4, fmt(dirAngle(T.cue, sel.aim)) + '°', '#d3a856', '#1b1511');
+    }
+    // engel toplar (mavi); yolu kapatan kırmızı
+    P.obs.forEach((b, i) => {
+      const blk = sol && sol.g && (i === sol.cueBlock || i === sol.objBlock);
+      const col = blk ? '#ef7d60' : '#6f9be0';
+      if (geo) ring(tableCircle(apply(geo.Hi, b), BR), col, blk ? 2.6 : 2); else ring(screenCircle(I2S(b), 14), col, 2);
+      crosshair(I2S(b), col, 4);
+    });
     for (const [b, col, name] of [[P.cue, '#ffffff', 'beyaz'], [P.target, '#f0c23a', 'hedef']]) {
       if (!b) continue;
       if (geo) ring(tableCircle(apply(geo.Hi, b), BR), col, 2); else ring(screenCircle(I2S(b), 14), col, 2);
       crosshair(I2S(b), col, 5);
-      if (!sol) { const s = I2S(b); pill(s.x, s.y + 26, name, 'rgba(20,15,12,.85)', '#f0e6d3'); }
+      if (!sol && !sel) { const s = I2S(b); pill(s.x, s.y + 26, name, 'rgba(20,15,12,.85)', '#f0e6d3'); }
     }
 
     if (geo && showMap) drawMap(sol);
     if (gest && gest.type === 'drag' && gest.moved) drawLoupe();
+    drawHud();
   }
 
   function drawMap(sol) {
     const {L, Wd, pockets} = geo, rail = 7;
-    const w = Math.min(cw*0.42, 230), h = (w - 2*rail)*Wd/L + 2*rail, x0 = cw - w - 8, y0 = ch - h - 8;
+    const w = Math.min(cw*0.42, 230, (ch*0.42 - 2*rail)*L/Wd + 2*rail), h = (w - 2*rail)*Wd/L + 2*rail, x0 = cw - w - 8, y0 = ch - h - 8;
     const k = (w - 2*rail)/L, M = p => ({x:x0 + rail + p.x*k, y:y0 + rail + p.y*k});
     ctx.fillStyle = 'rgba(74,42,21,.95)'; ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, 8); else ctx.rect(x0, y0, w, h); ctx.fill();
     ctx.fillStyle = '#1d5e4e'; ctx.fillRect(x0 + rail, y0 + rail, L*k, Wd*k);
     ctx.fillStyle = '#0a0705'; for (const p of pockets) { const s = M(p); ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI*2); ctx.fill(); }
+    const rk = rankPhoto();
+    if (rk && rk.best !== null) { const s = M(pockets[rk.best]); ctx.strokeStyle = '#8fd6a8'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, 8.5, 0, Math.PI*2); ctx.stroke(); }
     if (P.pocket !== null) { const s = M(pockets[P.pocket]); ctx.strokeStyle = '#d3a856'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 6.5, 0, Math.PI*2); ctx.stroke(); }
     const br = Math.max(2.5, BR*k);
     if (sol && sol.g) {
       ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0c23a'; path([M(sol.t), M(sol.a)]); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 3]); path([M(sol.c), M(sol.g)]); ctx.stroke();
       const g = M(sol.g); ctx.beginPath(); ctx.arc(g.x, g.y, br, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      if (sol.cut < 88 && sol.cueBlock === null) HT.drawSpin(ctx, spinPathPhoto(sol), M, 0.55);
     }
+    if (sel) HT.drawShot(ctx, sel, M, BR, 0.5);
+    for (const o of P.obs) { const s = M(apply(geo.Hi, o)); ctx.fillStyle = '#3f6fb5'; ctx.beginPath(); ctx.arc(s.x, s.y, br, 0, Math.PI*2); ctx.fill(); }
     const dot = (p, col) => { if (!p) return; const s = M(apply(geo.Hi, p)); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(s.x, s.y, br, 0, Math.PI*2); ctx.fill(); };
     dot(P.target, '#f0c23a'); dot(P.cue, '#f6f2e7');
     ctx.font = '600 10px "Chakra Petch", monospace'; ctx.fillStyle = '#f0e6d3'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -811,7 +2029,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     ctx.beginPath(); ctx.arc(lc.x, lc.y, R, 0, Math.PI*2); ctx.clip();
     ctx.fillStyle = '#000'; ctx.fillRect(lc.x - R, lc.y - R, 2*R, 2*R);
     ctx.setTransform(dpr*z, 0, 0, dpr*z, dpr*(lc.x - m.x*z), dpr*(lc.y - m.y*z));
-    ctx.drawImage(P.img, 0, 0);
+    ctx.drawImage(P.img, 0, 0, P.iw, P.ih);
     ctx.restore();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     crosshair(lc, gest.key === 'target' ? '#f0c23a' : gest.key === 'cue' ? '#fff' : '#d3a856', 14);
@@ -846,14 +2064,39 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       'Masanın fotoğrafını yükle.',
       `Yeşil çuhanın 4 köşesine dokun (${n}/4): köşe cep ağzındaki iki bandın uzantılarının kesiştiği nokta. İki parmakla yakınlaştır.`,
       'Beyaz topun ortasına dokun.',
-      'Hedef topun ortasına dokun.',
+      'Sokmak istediğin topa dokun.',
       'Hedef cebe dokun.',
-      'İşaretleri sürükleyerek düzelt (büyüteç açılır). Başka cebe dokunarak cebi değiştir.'
+      'İşaretleri sürükleyerek düzelt. Başka topa dokunarak hedefi, başka cebe dokunarak cebi değiştir.'
     ][step];
+    if (obsMode) $('phint').textContent = geo ? `Engel modu: topun ortasına dokun = ekle, işarete dokun = sil (${P.obs.length}/${OBS_MAX}).` : 'Engel eklemek için önce 4 köşeyi işaretle.';
     $('pback').disabled = !hist.length;
     $('pswap').disabled = !geo;
+    const ob = $('pobs'), on = P.obs.length;
+    ob.textContent = obsMode ? `Bitti · ${on} engel` : `Engel ekle · ${on}`;
+    ob.setAttribute('aria-pressed', String(obsMode)); ob.disabled = !P.img; $('pauto').disabled = !P.img; $('pbestBtn').disabled = !geo;
+    $('plive2').textContent = live ? 'Dondur' : 'Canlı'; $('plive2').setAttribute('aria-pressed', String(!!live));
+    $('modePhoto').classList.toggle('live', !!live);
+    $('pautofz').setAttribute('aria-pressed', String(autoFreeze)); $('pautofz').textContent = autoFreeze ? 'Oto-dondur: açık' : 'Oto-dondur: kapalı';
+    $('ptorch').hidden = !(live && live.torch); $('ptorch').setAttribute('aria-pressed', String(!!(live && live.torchOn)));
 
     const note = $('pnote'); note.className = 'note';
+    renderBest();
+    const T = enginePhoto();
+    if (sel && T) {
+      const r = HT.objReaches(sel, HT.v0()), where = pocketName(sel.pocket);
+      $('pang').textContent = fmt(dirAngle(T.cue, sel.aim)) + '°';
+      $('pcut').textContent = fmt(sel.cut) + '°';
+      $('pfull').textContent = `top kalınlığı %${Math.round(Math.max(0, 1 - Math.sin(sel.cut*Math.PI/180))*100)}`;
+      $('pdist').textContent = Math.round(sel.d1) + ' cm';
+      $('pdsub').textContent = `hedef → cep ${Math.round(sel.d2)} cm`;
+      note.className = r.reach ? 'note good' : 'note warn';
+      note.textContent = (autoInfo ? autoInfo + ' ' : '') + HT.shotText(sel, where, fmt) + (r.reach ? '' : ' Bu güçle hedef cebe ulaşmaz, gücü artır.');
+      if (r.reach && r.v1 > 1) note.textContent += ' ' + HT.spinNote(shotPath(T, sel), fmt);
+      note.textContent += HT.mechNote(sel, fmt);
+      renderAdvice(T, sel, r.reach);
+      render(); return;
+    }
+    let advShot = null;
     const setDash = () => { $('pang').textContent = '—'; $('pcut').textContent = '—'; $('pdist').textContent = '—'; $('pfull').textContent = 'top kalınlığı —'; $('pdsub').textContent = 'beyaz → hayalet'; };
     if (P.corners.length === 4 && !geo) {
       setDash(); note.className = 'note bad';
@@ -862,7 +2105,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       const sol = solve();
       if (!sol) {
         setDash();
-        note.textContent = step === 0 ? 'Önce bir fotoğraf yükle.' : step === 1 ? 'Köşe sırası önemli değil. Cep ağızlarında bantların uzantısını düşün.' : 'Masa düzlemi hazır. İşaretlemeye devam et.';
+        note.textContent = step === 0 ? 'Önce bir fotoğraf yükle.' : step === 1 ? (autoMsg || 'Köşe sırası önemli değil. Cep ağızlarında bantların uzantısını düşün.') : (autoMsg || 'Masa düzlemi hazır. İşaretlemeye devam et.');
+        const rk = step === 4 ? rankPhoto() : null;
+        if (rk && rk.best !== null) {
+          const b = rk.list[rk.best];
+          note.className = 'note good';
+          note.textContent = `Önerilen cep: ${pocketName(rk.best)} (kesme ${fmt(b.cut)}°, isabet ~%${Math.round(b.prob*100)}). Yeşil halkalı cebe dokun. Kesikli halkalı ceplere bu açıdan girmez.`;
+        } else if (rk) {
+          note.className = 'note warn';
+          note.textContent = rk.list.some(r => r.blocked) ? 'Açık cep yok: bazı ceplerin yolunu toplar kapatıyor (kırmızı halka), diğerlerine açı yok.' : 'Bu dizilişte hiçbir cebe düz atış yok. İşaretleri kontrol et.';
+        }
       } else if (sol.bad) {
         setDash(); note.className = 'note bad'; note.textContent = sol.bad;
       } else {
@@ -873,6 +2125,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
         $('pdsub').textContent = `hedef → cep ${Math.round(sol.tp)} cm`;
         const where = pocketName(P.pocket);
         if (sol.cut >= 90) { note.className = 'note bad'; note.textContent = `Bu top ${where} cebe bu açıdan gidemez. Başka bir cep seç.`; }
+        else if (sol.cueBlock !== null) { note.className = 'note bad'; note.textContent = 'Beyazın yolu kapalı: hayalet topa giderken kırmızı işaretli topa çarpar. Başka bir cep seç.'; }
+        else if (sol.objBlock !== null) { note.className = 'note bad'; note.textContent = `Hedef topun ${where} cebe yolu kapalı: kırmızı işaretli top önünde.`; }
         else if (sol.warns.length) { note.className = 'note warn'; note.textContent = sol.warns[0]; }
         else if (sol.cut > 75) { note.className = 'note warn'; note.textContent = `Çok ince kesme (${fmt(sol.cut)}°), ${where} cep için riskli.`; }
         else if (sol.sideDev !== null && sol.sideDev > 55) { note.className = 'note warn'; note.textContent = `Hedef top ${where} cebe çok yatık geliyor (${Math.round(sol.sideDev)}°).`; }
@@ -881,8 +2135,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
           const kind = sol.cut < 8 ? 'Neredeyse düz' : sol.cut < 22 ? 'Kalın kesme' : sol.cut < 38 ? 'Yarım top civarı' : 'İnce kesme';
           note.textContent = `${kind}: beyazı sarı oktan ${fmt(sol.ang)}° dönük yönde, hayalet topun merkezine gönder. Hedef: ${where} cep.`;
         }
+        const v1 = HT.speedAfter(HT.v0(), sol.cg), reach = HT.travel(v1*Math.cos(sol.cut*Math.PI/180)*(1 + HT.PH.ebb)/2) >= sol.tp;
+        const clean = sol.cut < 90 && sol.cueBlock === null && sol.objBlock === null;
+        if (clean && !reach) { note.className = 'note warn'; note.textContent += ' Bu güçle hedef cebe ulaşmaz, gücü artır.'; }
+        const sp = sol.cueBlock === null && v1 > 1 ? spinPathPhoto(sol) : null, extra = HT.spinNote(sp, fmt);
+        if (extra) {
+          note.textContent += ' ' + extra;
+          if (sp.scratch !== null && note.className === 'note good') note.className = 'note warn';
+        }
+        if (sol.cut < 90 && sol.cueBlock === null) note.textContent += HT.mechNote({throwDeg:sol.throwDeg, d1:sol.cg}, fmt);
+        if (clean && reach) advShot = manualShot(T);
+        if (autoInfo) note.textContent = autoInfo + ' ' + note.textContent;
       }
     }
+    renderAdvice(T, advShot, !!advShot);
     render();
     if (step === 4 && geo && !raf) tick();
   }
@@ -894,13 +2160,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   const ptrs = new Map();
   let gest = null;
   const local = e => { const r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
-  const snapshot = () => { hist.push(JSON.stringify({corners:P.corners, swap:P.swap, cue:P.cue, target:P.target, pocket:P.pocket})); if (hist.length > 60) hist.shift(); };
+  const snapshot = () => { hist.push(JSON.stringify({corners:P.corners, swap:P.swap, cue:P.cue, target:P.target, pocket:P.pocket, obs:P.obs})); if (hist.length > 60) hist.shift(); sel = null; bestList = []; selIdx = -1; autoInfo = ''; };
 
-  function markerPos(g) { return g.key === 'corner' ? P.corners[g.idx] : P[g.key]; }
+  function markerPos(g) { return g.key === 'corner' ? P.corners[g.idx] : g.key === 'obs' ? P.obs[g.idx] : P[g.key]; }
   function hitMarker(sp) {
     const c = [];
     if (P.cue) c.push({key:'cue', p:P.cue});
     if (P.target) c.push({key:'target', p:P.target});
+    P.obs.forEach((p, idx) => c.push({key:'obs', idx, p}));
     P.corners.forEach((p, idx) => c.push({key:'corner', idx, p}));
     let best = null, bd = 28;
     for (const m of c) { const d = dist(I2S(m.p), sp); if (d < bd) { bd = d; best = m; } }
@@ -909,10 +2176,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   const clampImg = p => ({x:Math.min(P.iw, Math.max(0, p.x)), y:Math.min(P.ih, Math.max(0, p.y))});
 
   function handleTap(sp) {
+    if (live) { liveTapPocket(sp); return; }
     const ip = S2I(sp);
     if (ip.x < 0 || ip.y < 0 || ip.x > P.iw || ip.y > P.ih) return;
     const step = stepNo();
-    if (step === 1) { snapshot(); P.corners.push(ip); if (P.corners.length === 4) buildGeo(); }
+    if (obsMode) {
+      if (!geo || P.obs.length >= OBS_MAX) return;
+      snapshot(); P.obs.push(ip);
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+      update(); return;
+    }
+    if (step === 1) {
+      snapshot(); P.corners.push(ip);
+      if (P.corners.length === 4) { buildGeo(); if (geo && !P.cue && !P.obs.length) { runAuto(false); return; } }
+    }
     else if (!geo) return;
     else if (step === 2) { snapshot(); P.cue = ip; }
     else if (step === 3) { snapshot(); P.target = ip; }
@@ -935,7 +2212,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       render();
     } else if (ptrs.size === 1) {
       const sp = local(e), hit = hitMarker(sp);
-      if (hit) { snapshot(); gest = {type:'drag', key:hit.key, idx:hit.idx, last:sp, start:sp, moved:false, id:e.pointerId}; }
+      if (hit && live) gest = {type:'drag', key:hit.key, idx:hit.idx, last:sp, start:sp, moved:false, id:e.pointerId, orig:{x:hit.p.x, y:hit.p.y}, live:true};
+      else if (hit) { snapshot(); gest = {type:'drag', key:hit.key, idx:hit.idx, last:sp, start:sp, moved:false, id:e.pointerId, orig:{x:hit.p.x, y:hit.p.y}}; }
       else gest = {type:'tap', start:sp, id:e.pointerId};
     }
     e.preventDefault();
@@ -953,12 +2231,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       if (gest.type === 'tap' && dist(sp, gest.start) > 10) gest = {type:'pan', last:gest.start, id:e.pointerId};
       if (gest.type === 'pan') { view.tx += sp.x - gest.last.x; view.ty += sp.y - gest.last.y; gest.last = sp; render(); }
       else if (gest.type === 'drag') {
+        if (gest.live) return;                         // canlıda işaretler her karede yeniden bulunur
         if (!gest.moved && dist(sp, gest.start) < 6) return;
         gest.moved = true;
         const p = markerPos(gest);
         const np = clampImg({x:p.x + (sp.x - gest.last.x)/view.s, y:p.y + (sp.y - gest.last.y)/view.s});
         gest.last = sp;
         if (gest.key === 'corner') { P.corners[gest.idx] = np; if (P.corners.length === 4) buildGeo(); }
+        else if (gest.key === 'obs') P.obs[gest.idx] = np;
         else P[gest.key] = np;
         update();
       }
@@ -972,10 +2252,37 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     else if (gest && gest.type === 'pinch') gest = ptrs.size ? {type:'none'} : null;
     else if (gest && gest.type === 'drag' && !gest.moved && e.pointerId === gest.id) {
       // kıpırdamadan bırakılan işaret = normal dokunuş (ör. köşenin üstündeki cebi seçmek)
-      hist.pop(); const st = gest.start; gest = null;
-      if (e.type === 'pointerup' && stepNo() >= 4) handleTap(st); else render();
+      const st = gest.start, g0 = gest; gest = null;
+      if (g0.live) {
+        if (e.type === 'pointerup' && live) {
+          if (g0.key === 'obs') liveTapBall(P.obs[g0.idx]);
+          else if (g0.key === 'target') liveTapBall(P.target);
+          else if (g0.key === 'corner') liveTapPocket(st);
+        }
+        return;
+      }
+      hist.pop();
+      if (e.type !== 'pointerup') render();
+      else if (obsMode && g0.key === 'obs') { snapshot(); P.obs.splice(g0.idx, 1); update(); }
+      else if (!obsMode && g0.key === 'obs' && geo) {
+        // bulunan bir topa dokunuldu: beyaz yoksa beyaz, varsa hedef olur (eski hedef engele döner)
+        snapshot(); const b = P.obs.splice(g0.idx, 1)[0];
+        if (!P.cue) P.cue = b; else { if (P.target) P.obs.push(P.target); P.target = b; }
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+        update();
+      }
+      else if (!obsMode && stepNo() >= 4) handleTap(st); else render();
     }
-    else if (!ptrs.size) { const wasDrag = gest && gest.type === 'drag'; gest = null; if (wasDrag) update(); }
+    else if (!ptrs.size) {
+      const g0 = gest && gest.type === 'drag' ? gest : null; gest = null;
+      // beyaz/hedef bir engelin üstüne bırakıldıysa yer değiştirsinler (yanlış tanınan beyazı düzeltmek için)
+      if (g0 && geo && (g0.key === 'cue' || g0.key === 'target')) {
+        const pc = apply(geo.Hi, P[g0.key]);
+        const k = P.obs.findIndex(o => dist(apply(geo.Hi, o), pc) < 1.6*BR);
+        if (k >= 0) { P[g0.key] = P.obs[k]; P.obs[k] = g0.orig; }
+      }
+      if (g0) update();
+    }
   }
   cv.addEventListener('pointerup', endPtr);
   cv.addEventListener('pointercancel', endPtr);
@@ -990,6 +2297,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   // ---------- dosya ----------
   function loadFile(f) {
     if (!f) return;
+    if (live) stopLive(false);
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => {
       const k = Math.min(1, 2400/Math.max(im.naturalWidth, im.naturalHeight));
@@ -998,8 +2306,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       P.img = c; P.iw = c.width; P.ih = c.height;
-      P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; geo = null; hist.length = 0;
+      try { imgData = c.getContext('2d').getImageData(0, 0, c.width, c.height); } catch (_) { imgData = null; }
+      P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; P.obs = []; obsMode = false; geo = null; hist.length = 0;
+      sel = null; bestList = []; selIdx = -1; autoInfo = '';
+      autoMsg = 'Masa ve toplar aranıyor…';
       fit(); update();
+      setTimeout(() => { runAuto(true); hist.length = 0; update(); }, 40);
     };
     im.onerror = () => { URL.revokeObjectURL(url); const n = $('pnote'); n.className = 'note bad'; n.textContent = 'Bu dosya açılamadı. JPG veya PNG bir fotoğraf seç.'; };
     im.src = url;
@@ -1013,17 +2325,253 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   // ---------- kontroller ----------
   $('pback').addEventListener('click', () => {
     if (!hist.length) return;
-    Object.assign(P, JSON.parse(hist.pop())); buildGeo(); update();
+    Object.assign(P, {obs:[]}, JSON.parse(hist.pop())); buildGeo(); update();
   });
   $('preset').addEventListener('click', () => {
     if (!P.img) return; snapshot();
-    P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; geo = null; update();
+    P.corners = []; P.cue = P.target = null; P.pocket = null; P.swap = false; P.obs = []; obsMode = false; geo = null; autoMsg = ''; update();
+    sel = null; bestList = []; selIdx = -1; autoInfo = ''; update();
   });
+
+  // ---------- canlı kamera ----------
+  // Video ekranda sürekli akar; ayrı bir döngü ~10 kare/sn kare yakalayıp masa ve topları bulur.
+  // Toplar masa düzleminde (cm) kareler arasında takip edilir: konumlar yumuşatılır, beyaz top kimliği ve
+  // seçili atış kolay kolay değişmez. Topa/cebe dokunmak kilitler. Görüntü ~1 sn sabit kalınca otomatik donar.
+  let live = null, autoFreeze = true;
+  try { autoFreeze = localStorage.getItem('hayalet-autofreeze') !== '0'; } catch (_) {}
+  const LIVE_SEARCH = 'Canlı: masa aranıyor… Masanın tamamı kadrajda olsun, telefonu olabildiğince yukarıdan tut.';
+
+  async function startLive() {
+    if (live) return;
+    const note = $('pnote');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      note.className = 'note bad'; note.textContent = 'Bu tarayıcı kameraya erişime izin vermiyor. Fotoğraf çekerek devam et.'; return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+      const video = document.createElement('video');
+      video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.srcObject = stream;
+      await video.play();
+      const track = stream.getVideoTracks()[0];
+      let torch = false; try { torch = !!(track.getCapabilities && track.getCapabilities().torch); } catch (_) {}
+      live = {stream, video, track, torch, torchOn:false, timer:null, raf:null, f:0, cap:document.createElement('canvas'),
+        tracks:[], nextId:1, cueId:null, lockTid:null, lockPocket:null, selKey:null, steady:0, lost:0, t0:performance.now(), wake:null};
+      try { if (navigator.wakeLock) live.wake = await navigator.wakeLock.request('screen'); } catch (_) {}
+      P.corners = []; P.cue = P.target = null; P.pocket = null; P.obs = []; P.swap = false; geo = null;
+      sel = null; bestList = []; selIdx = -1; autoInfo = ''; hist.length = 0; obsMode = false; P.img = null;
+      autoMsg = LIVE_SEARCH;
+      liveTick(); liveDraw(); update();
+    } catch (_) {
+      note.className = 'note bad'; note.textContent = 'Kamera açılamadı: izin verilmedi ya da kamera başka bir uygulamada açık.';
+    }
+  }
+  function stopLive(freeze, auto) {
+    if (!live) return;
+    clearTimeout(live.timer); cancelAnimationFrame(live.raf);
+    try { if (live.wake) live.wake.release(); } catch (_) {}
+    live.stream.getTracks().forEach(t => t.stop()); live = null;
+    hist.length = 0;
+    if (freeze && P.img) {
+      if (geo) autoInfo = (auto ? 'Görüntü sabitti, otomatik donduruldu. ' : 'Görüntü donduruldu. ') + 'Toplara dokunarak hedefi değiştirebilir, işaretleri düzeltebilirsin.';
+      if (auto && navigator.vibrate) { try { navigator.vibrate([25, 40, 25]); } catch (_) {} }
+    } else { P.img = null; P.corners = []; P.cue = P.target = null; P.obs = []; P.pocket = null; geo = null; sel = null; bestList = []; selIdx = -1; autoInfo = ''; autoMsg = ''; }
+    update();
+  }
+  // ekran: videoyu akıcı çiz (her 2 karede bir; pil için)
+  function liveDraw() { if (!live) return; if (P.img && (++live.f & 1)) render(); live.raf = requestAnimationFrame(liveDraw); }
+
+  // masa düzleminin 4 simetrisi: kareden kareye köşe sırası değişirse takip edilen topları doğru eşlemek için
+  const SYMS = [p => p, p => ({x:geo.L - p.x, y:p.y}), p => ({x:p.x, y:geo.Wd - p.y}), p => ({x:geo.L - p.x, y:geo.Wd - p.y})];
+  function symError(prevGeo, S) {
+    const cs = [{x:0, y:0}, {x:geo.L, y:0}, {x:geo.L, y:geo.Wd}, {x:0, y:geo.Wd}];
+    return cs.reduce((e, c) => e + dist(apply(geo.Hi, apply(prevGeo.H, c)), S(c)), 0)/4;
+  }
+  function bestSym(prevGeo) {
+    let bi = 0, be = Infinity;
+    SYMS.forEach((S, i) => { const e = symError(prevGeo, S); if (e < be) { be = e; bi = i; } });
+    return {i:bi, e:be};
+  }
+  function remapPocket(k, S) {
+    if (k === null) return null;
+    const q = S(geo.pockets[k]); let bi = k, bd = Infinity;
+    geo.pockets.forEach((p, i) => { const d = dist(p, q); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  }
+
+  function updateTracks(dets) {
+    const L = live, pairs = [];
+    L.tracks.forEach(t => dets.forEach(d => { const e = dist(t.p, d.p); if (e < 6) pairs.push({t, d, e}); }));
+    pairs.sort((a, b) => a.e - b.e);
+    const usedT = new Set(), usedD = new Set();
+    for (const {t, d} of pairs) {
+      if (usedT.has(t) || usedD.has(d)) continue;
+      usedT.add(t); usedD.add(d);
+      t.p = {x:t.p.x*0.45 + d.p.x*0.55, y:t.p.y*0.45 + d.p.y*0.55}; t.n++; t.miss = 0; t.w = t.w*0.7 + d.white*0.3;
+    }
+    L.tracks.forEach(t => { if (!usedT.has(t)) t.miss++; });
+    dets.forEach(d => { if (!usedD.has(d)) L.tracks.push({id:L.nextId++, p:d.p, n:1, miss:0, w:d.white}); });
+    L.tracks = L.tracks.filter(t => t.miss <= 4);
+  }
+  function applyTracks() {
+    const L = live, vis = L.tracks.filter(t => t.n >= 2 && t.miss <= 2);
+    P.cue = P.target = null; P.obs = []; P.pocket = null;
+    if (!vis.length) return 0;
+    let best = vis[0]; for (const t of vis) if (t.w > best.w) best = t;
+    const cur = vis.find(t => t.id === L.cueId);
+    if (!cur || cur.w < best.w - 0.12) L.cueId = best.id;
+    for (const t of vis) {
+      const ip = Object.assign(apply(geo.H, t.p), {tid:t.id});
+      if (t.id === L.cueId) P.cue = ip; else if (P.obs.length < OBS_MAX) P.obs.push(ip);
+    }
+    return vis.length;
+  }
+  const shotKey = s => `${s.type}|${s.ball.ref.tid}|${s.first ? s.first.ref.tid : ''}|${s.pocket}`;
+  // atış seçimi: kilitler uygulanır; önceki atış hâlâ en iyinin %80'i kadar kolaysa korunur (titremesin)
+  function liveChoose() {
+    const L = live, T = enginePhoto();
+    sel = null; bestList = []; selIdx = -1;
+    if (!T || !T.balls.length) return false;
+    let list = HT.findShots(T, {refine:2});           // canlıda bant/kaçamak fizik çözümü en umutlu 2 adayla sınırlı (hız)
+    if (L.lockTid !== null) list = list.filter(x => x.ball.ref.tid === L.lockTid);
+    if (L.lockPocket !== null) list = list.filter(x => x.pocket === L.lockPocket);
+    if (!list.length) return false;
+    const keep = L.selKey && list.find(x => shotKey(x) === L.selKey);
+    if (keep && keep.prob >= list[0].prob*0.8) list = [keep, ...list.filter(x => x !== keep)];
+    bestList = list.slice(0, 3); L.selKey = shotKey(bestList[0]);
+    selectShot(0, true);
+    return true;
+  }
+  function liveInfo(n) {
+    const L = live, locks = [];
+    if (L.lockTid !== null) locks.push('hedef top');
+    if (L.lockPocket !== null) locks.push(pocketName(L.lockPocket) + ' cep');
+    return `Canlı: ${n} top${locks.length ? ' · kilit: ' + locks.join(', ') : ''}. ` +
+      (locks.length ? 'Kilidi açmak için aynı topa/cebe tekrar dokun.' : 'Topa ya da cebe dokunarak kilitle.');
+  }
+
+  function liveTick() {
+    if (!live) return;
+    const L = live, v = L.video;
+    if (v.videoWidth) {
+      const k = Math.min(1, 960/Math.max(v.videoWidth, v.videoHeight)), c = L.cap;
+      const w = Math.round(v.videoWidth*k), h = Math.round(v.videoHeight*k);
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const cx = c.getContext('2d', {willReadFrequently:true}); cx.drawImage(v, 0, 0, w, h);
+      const first = !P.img || P.iw !== w || P.ih !== h;
+      P.img = c; P.iw = w; P.ih = h; imgData = cx.getImageData(0, 0, w, h);
+      if (first) fit();
+      const prevGeo = geo, prev = P.corners.length === 4 ? P.corners : null, cs = autoCorners();
+      let moved = Infinity;
+      if (cs) {
+        // yalnızca küçük titremeyi yumuşat; gerçek harekette yeni köşeyi hemen al (yoksa masa düzlemi geride kalır)
+        const lim = 0.01*Math.max(w, h);
+        let sum = 0;
+        P.corners = cs.corners.map(q => {
+          if (!prev) return q;
+          let b = prev[0]; for (const o of prev) if (dist(o, q) < dist(b, q)) b = o;
+          const d = dist(b, q); sum += d;
+          return d < lim ? {x:b.x*0.5 + q.x*0.5, y:b.y*0.5 + q.y*0.5} : q;
+        });
+        if (prev) moved = sum/4;
+        P.swap = cs.swap; buildGeo();
+        if (geo && prevGeo) {
+          // uzun kenar kararı kareden kareye oynarsa öncekine yakın olanı tut
+          let sy = bestSym(prevGeo);
+          if (sy.e > 15) { P.swap = !P.swap; buildGeo(); const s2 = bestSym(prevGeo); if (s2.e < sy.e) sy = s2; else { P.swap = !P.swap; buildGeo(); } }
+          if (sy.i) { const S = SYMS[sy.i]; L.tracks.forEach(t => { t.p = S(t.p); }); L.lockPocket = remapPocket(L.lockPocket, S); }
+        }
+      } else geo = null;
+      let n = 0;
+      if (geo) { L.lost = 0; updateTracks(autoBalls(3)); n = applyTracks(); }
+      else if (++L.lost > 5) { L.tracks = []; L.cueId = null; P.cue = P.target = null; P.obs = []; P.pocket = null; P.corners = []; }
+      L.steady = moved < 0.006*Math.max(w, h) ? L.steady + 1 : 0;
+      autoMsg = geo ? (n ? '' : 'Canlı: masa bulundu, top bulunamadı.') : LIVE_SEARCH;
+      autoInfo = geo && n ? liveInfo(n) : '';
+      const ok = geo && n > 1 && liveChoose();
+      if (!ok) {
+        sel = null; bestList = []; selIdx = -1;
+        if (geo && n > 1 && (L.lockTid !== null || L.lockPocket !== null)) autoMsg = 'Kilitli top/cep için şu an atış yok ya da kilitli top görünmüyor.';
+        update();
+      }
+      if (autoFreeze && ok && L.steady >= 10 && performance.now() - L.t0 > 1500) { stopLive(true, true); return; }
+    }
+    if (live) live.timer = setTimeout(liveTick, 60);
+  }
+  // canlıda dokunuş: topa dokun = hedef kilidi, cebe dokun = cep kilidi (aynısına tekrar dokun = aç)
+  function liveTapBall(b) {
+    if (!b || b.tid === undefined) return;
+    live.lockTid = live.lockTid === b.tid ? null : b.tid; live.selKey = null;
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+    if (geo && !liveChoose()) update();
+  }
+  function liveTapPocket(sp) {
+    if (!geo) return;
+    let best = 0, bd = Infinity;
+    geo.pockets.forEach((p, k) => { const d = dist(T2S(p), sp); if (d < bd) { bd = d; best = k; } });
+    if (bd > 70) return;
+    live.lockPocket = live.lockPocket === best ? null : best; live.selKey = null;
+    if (navigator.vibrate) { try { navigator.vibrate(10); } catch (_) {} }
+    if (!liveChoose()) update();
+  }
+  function drawHud() {
+    if (!live) return;
+    // kilit etiketleri
+    if (live.lockTid !== null) {
+      const t = [P.target, ...P.obs].find(o => o && o.tid === live.lockTid);
+      if (t) { const s = I2S(t); pill(s.x, s.y + 24, 'kilit', '#5ce1e6', '#1b1511'); }
+    }
+    if (live.lockPocket !== null && geo) {
+      const s = T2S(geo.pockets[live.lockPocket]); ring(screenCircle(s, 22), '#5ce1e6', 2.5, [5, 4]); pill(s.x, s.y + (s.y > ch/2 ? -32 : 32), 'kilit', '#5ce1e6', '#1b1511');
+    }
+    const s = bestList[selIdx], T = s && enginePhoto();
+    let text;
+    if (s && T) {
+      const ang = s.type === 'direct' && solve() ? solve().ang : dirAngle(T.cue, s.aim);
+      text = `${fmt(ang)}°  ·  %${Math.round(s.prob*100)}  ·  ${HT.shotName(s)} ${pocketName(s.pocket)}`;
+    } else text = geo ? 'Atış aranıyor…' : 'Masa aranıyor…';
+    ctx.font = '700 17px "Chakra Petch", ui-monospace, monospace';
+    const w = Math.min(cw - 16, ctx.measureText(text).width + 22), x = (cw - w)/2, y = 8, h = 32;
+    ctx.fillStyle = 'rgba(20,15,12,.82)'; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 9); else ctx.rect(x, y, w, h); ctx.fill();
+    ctx.fillStyle = s ? '#d3a856' : '#f0e6d3'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cw/2, y + h/2 + 1, w - 14);
+    // sabitlik çubuğu
+    const f = Math.min(1, live.steady/10), bw = Math.min(160, w);
+    ctx.fillStyle = 'rgba(20,15,12,.7)'; ctx.fillRect((cw - bw)/2, y + h + 5, bw, 5);
+    ctx.fillStyle = f >= 1 ? '#8fd6a8' : '#d3a856'; ctx.fillRect((cw - bw)/2, y + h + 5, bw*f, 5);
+    if (autoFreeze) {
+      ctx.font = '600 11px "IBM Plex Sans", system-ui, sans-serif'; ctx.fillStyle = 'rgba(240,230,211,.85)';
+      ctx.fillText(f >= 1 ? 'sabit' : 'sabit tut: otomatik donacak', cw/2, y + h + 20);
+    }
+  }
+  $('plive').addEventListener('click', startLive);
+  $('plive2').addEventListener('click', () => live ? stopLive(true) : startLive());
+  $('pautofz').addEventListener('click', () => {
+    autoFreeze = !autoFreeze; try { localStorage.setItem('hayalet-autofreeze', autoFreeze ? '1' : '0'); } catch (_) {}
+    if (live) live.steady = 0; update();
+  });
+  $('ptorch').addEventListener('click', async () => {
+    if (!live || !live.torch) return;
+    try { await live.track.applyConstraints({advanced:[{torch:!live.torchOn}]}); live.torchOn = !live.torchOn; } catch (_) {}
+    update();
+  });
+  document.querySelectorAll('[data-tab="table"]').forEach(b => b.addEventListener('click', () => stopLive(true)));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stopLive(true); });
+  $('pauto').addEventListener('click', () => runAuto(!geo));
+  $('pbestBtn').addEventListener('click', () => {
+    const note = $('pnote'); obsMode = false;
+    if (!enginePhoto()) { note.className = 'note warn'; note.textContent = 'Önce masayı ve beyaz topu işaretle (ya da "Otomatik bul").'; return; }
+    snapshot();
+    const r = findBest();
+    if (r === 0) { note.className = 'note warn'; note.textContent = 'Masada beyazdan başka top yok. Topları "Engel ekle" ile işaretle.'; update(); }
+    else if (r < 0) { update(); note.className = 'note warn'; note.textContent = 'Bu dizilişte düz, bant, kaçamak ya da kombine hiçbir atış bulunamadı.'; }
+  });
+  $('pobs').addEventListener('click', () => { obsMode = !obsMode; update(); });
   $('psize').addEventListener('change', e => { sizeKey = e.target.value; buildGeo(); update(); });
   $('pswap').addEventListener('click', () => { snapshot(); P.swap = !P.swap; buildGeo(); update(); });
   $('pmap').addEventListener('click', e => { showMap = !showMap; e.currentTarget.setAttribute('aria-pressed', String(showMap)); render(); });
   $('pfit').addEventListener('click', () => { fit(); render(); });
 
+  HT.onChange(() => update());
   new ResizeObserver(layout).observe(stage);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   update();

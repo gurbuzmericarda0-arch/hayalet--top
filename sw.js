@@ -1,6 +1,6 @@
 // Hayalet Top service worker
 // Sürümü her yayında artırın: eski önbellek silinir, kullanıcıya "Yeni sürüm hazır" gösterilir.
-const VERSION = 'hayalet-top-v1';
+const VERSION = 'hayalet-top-v2';
 const FONT_CACHE = 'hayalet-top-fonts';
 
 const SHELL = [
